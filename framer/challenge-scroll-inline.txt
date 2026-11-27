@@ -1,0 +1,19 @@
+// Supplied feature-section scroll: source rows retained, local progress drives
+// -50px→0 text parallax and 0→1 opacity / left-to-right image clipping.
+function installChallengeScroll(root:HTMLElement,enabled:boolean){
+    const media=matchMedia('(min-width:768px)')
+    const rows=Array.from(root.querySelectorAll<HTMLImageElement>('#problem img')).map(image=>{
+        const picture=image.parentElement!,row=picture.parentElement!.parentElement!
+        const text=Array.from(row.children).find(child=>child.querySelector('h3')) as HTMLElement
+        const description=text?.querySelector('h3')?.parentElement?.querySelector('p')
+        return{row,picture,text,description}
+    }).filter(item=>item.text)
+    const styles=rows.map(item=>({picture:item.picture.getAttribute('style'),text:item.text.getAttribute('style'),description:item.description?.getAttribute('style')}))
+    let frame=0
+    const restore=()=>rows.forEach((item,i)=>{for(const key of ['picture','text','description'] as const){const node=item[key],original=styles[i][key];if(!node)continue;if(original==null)node.removeAttribute('style');else node.setAttribute('style',original)}})
+    function update(){frame=0;if(!enabled||!media.matches){restore();return}const height=window.innerHeight;rows.forEach(({row,picture,text,description})=>{const rect=row.getBoundingClientRect(),progress=Math.max(0,Math.min(1,(height-rect.top)/(height+rect.height/2))),reveal=Math.max(0,Math.min(1,progress/.7));text.style.transform=`translateY(${-50*(1-progress)}px)`;picture.style.opacity=String(reveal);picture.style.clipPath=`inset(0 ${100*(1-reveal)}% 0 0)`})}
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)}
+    const resize=new ResizeObserver(schedule);rows.forEach(item=>resize.observe(item.row))
+    window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);media.addEventListener('change',schedule);update()
+    return()=>{cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);media.removeEventListener('change',schedule);restore()}
+}

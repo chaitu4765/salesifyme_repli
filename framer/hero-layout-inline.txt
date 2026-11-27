@@ -1,0 +1,33 @@
+    const heading: React.CSSProperties={fontSize:mobile?30:"clamp(30px,3.2vw,46px)",lineHeight:1.08,letterSpacing:"-.04em",fontWeight:700,margin:0,color:"#1B1B1B"}
+    const copy: React.CSSProperties={fontSize:mobile?16:17,lineHeight:1.65,color:"#575D66",margin:"20px 0 0"}
+    const flank=(right:boolean):React.CSSProperties=>({position:"absolute",top:mobile?(right?"57%":"7%"):"27%",left:mobile?24:(right?"72%":"4%"),right:mobile?24:undefined,width:mobile?undefined:"24%",maxWidth:mobile?500:350,textAlign:mobile?"center":right?"left":"right",pointerEvents:"auto"})
+    const stage:React.CSSProperties={position:"absolute",inset:0,pointerEvents:"none"}
+    const button:React.CSSProperties={display:"inline-flex",alignItems:"center",justifyContent:"center",minHeight:48,padding:"12px 20px",borderRadius:12,fontSize:14,lineHeight:1.4,fontWeight:600,textDecoration:"none",outlineOffset:5}
+    const split=props.headline.split(" Into "),leftTitle=split[0],rightTitle=split.length>1?`Into ${split.slice(1).join(" Into ")}`:"Into Growth"
+    return <section ref={root} aria-label="SalesifyMe sales capability intelligence" style={{...props.style,width:"100%",height:staticLayout?(mobile?1080:860):`${props.screens*100}vh`,position:"relative",overflow:"visible",background:props.background,fontFamily:props.font?.fontFamily||'"Public Sans",sans-serif',color:"#1B1B1B"}}>
+        <div ref={panel} style={{position:staticLayout?"relative":"sticky",top:0,width:"100%",height:staticLayout?"100%":"calc(100vh - 80px)",minHeight:mobile?980:600,overflow:"hidden",background:props.background}}>
+            <KineticGridBackground paused={paused} staticScene={reduced||isCanvas}/>
+            <div aria-hidden="true" style={{position:"absolute",inset:0,background:"radial-gradient(ellipse at center,rgba(247,247,247,.7) 0%,rgba(247,247,247,.1) 48%,rgba(247,247,247,.75) 100%)",pointerEvents:"none"}}/>
+            <canvas ref={canvas} aria-hidden="true" style={{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none"}}/>
+            <div ref={node=>{stageNodes.current[0]=node}} style={{...stage,opacity:1}}>
+                <h1 style={{...heading,margin:0}}><span style={flank(false)}>{leftTitle}</span><span style={{...flank(true),color:props.accent}}>{rightTitle}</span></h1>
+                <div style={{...flank(false),top:mobile?"15%":"48%"}}><p style={{...copy,margin:0}}>{props.subheading}</p></div>
+                <div style={{...flank(true),top:mobile?"64%":"48%"}}><p style={{...copy,margin:0}}>{props.description}</p></div>
+            </div>
+            {!reduced&&<div ref={node=>{stageNodes.current[1]=node}} style={{...stage,opacity:0,visibility:"hidden"}}>
+                <div style={flank(false)}><h2 style={heading}>Sales Performance<br/>Is Visible.</h2><p style={copy}>17-competency scientific assessment.</p></div>
+                <div style={flank(true)}><h2 style={{...heading,color:props.accent}}>Make Capability<br/>Visible Too.</h2><p style={copy}>Benchmarked against India’s Top 10% performers.</p></div>
+            </div>}
+            {!reduced&&<div ref={node=>{stageNodes.current[2]=node}} style={{...stage,opacity:0,visibility:"hidden"}}>
+                <div style={flank(false)}><h2 style={heading}>From Assessment</h2><p style={copy}>Every module working in concert.</p></div>
+                <div style={flank(true)}><h2 style={{...heading,color:props.accent}}>To Action.</h2><p style={copy}>SPI · Sales Arena · SCI<br/>Pathfinder · Tracer Bullet</p></div>
+            </div>}
+            <div style={{position:"absolute",left:mobile?24:"50%",right:mobile?24:undefined,transform:mobile?undefined:"translateX(-50%)",bottom:mobile?104:76,display:"flex",justifyContent:"center",gap:12,flexWrap:"wrap",width:mobile?undefined:"max-content",maxWidth:mobile?undefined:"90%",zIndex:2}}>
+                <a href={props.primaryUrl} style={{...button,background:props.accent,color:"#FFFFFF"}}>{props.primaryLabel}</a>
+                <a href={props.secondaryUrl} target="_blank" rel="noopener noreferrer" style={{...button,background:"#FFFFFF",border:"1px solid #D2D2D2",color:"#1B1B1B"}}>{props.secondaryLabel}</a>
+            </div>
+            <div style={{position:"absolute",left:24,bottom:24,maxWidth:mobile?"calc(100% - 170px)":undefined,color:"#686868",fontSize:11}}>Scroll to explore your team’s potential</div>
+            <button type="button" aria-pressed={paused} onClick={()=>setPaused(value=>!value)} style={{position:"absolute",right:22,bottom:14,padding:"12px 14px",minHeight:44,color:"#4C4C4C",border:"1px solid #D2D2D2",borderRadius:8,background:"#FFFFFF",fontFamily:"inherit",fontSize:12,cursor:"pointer",outlineOffset:4}}>{paused?"Resume motion":"Pause motion"}</button>
+        </div>
+    </section>
+}

@@ -1,0 +1,760 @@
+{
+  "personas": [
+    {
+      "id": "sales-leaders",
+      "title": "Sales Leaders & VPs",
+      "viewName": "Leadership View",
+      "mainImage": "https://salesifyme.com/sl-img.png",
+      "imageHint": "boardroom meeting",
+      "description": "Owning revenue targets and board-level expectations.",
+      "challenges": [
+        "Inconsistent team performance",
+        "Hidden capability gaps"
+      ],
+      "howWeHelp": [
+        "Org-wide SPI scorecards for every team.",
+        "Heatmaps revealing priority capability gaps instantly.",
+        "Board-ready views tying skills to revenue.",
+        "Benchmark candidates against top-performer DNA.",
+        "Improve forecast accuracy with capability insights.",
+        "Identify and scale winning behaviors across the org."
+      ],
+      "metric": {
+        "title": "Avg. Team SPI Score",
+        "value": "4.12"
+      },
+      "outcomes": [
+        {
+          "value": "+18%",
+          "label": "Improvement in forecast accuracy"
+        },
+        {
+          "value": "-30%",
+          "label": "Reduction in new hire ramp time"
+        }
+      ],
+      "quote": {
+        "text": "For the first time, I can explain to the board why we'll hit the number this quarter—not just hope we do.",
+        "author": "CRO, 120-person SaaS sales org"
+      }
+    },
+    {
+      "id": "sales-managers",
+      "title": "Sales Managers",
+      "viewName": "Manager View",
+      "mainImage": "https://salesifyme.com/sm-img.png",
+      "imageHint": "team collaboration",
+      "description": "Responsible for team performance and frontline coaching.",
+      "challenges": [
+        "Limited time for effective coaching",
+        "Identifying root cause of underperformance"
+      ],
+      "howWeHelp": [
+        "AI-generated talking points for 1:1s.",
+        "Track impact of coaching interventions.",
+        "Analyze team skill gaps instantly.",
+        "Accelerate new hire ramp time with targeted plans.",
+        "Compare team performance against internal benchmarks.",
+        "Get a prioritized queue of coaching opportunities."
+      ],
+      "metric": {
+        "title": "Team Completion Rate",
+        "value": "89%"
+      },
+      "outcomes": [
+        {
+          "value": "+25%",
+          "label": "Increase in reps hitting quota"
+        },
+        {
+          "value": "-45%",
+          "label": "Time spent on performance management"
+        }
+      ],
+      "quote": {
+        "text": "My 1:1s are now surgical. I know exactly what to focus on with each rep, and I can see the impact.",
+        "author": "Frontline Manager, Tech Unicorn"
+      }
+    },
+    {
+      "id": "enablement-directors",
+      "title": "Enablement Directors",
+      "viewName": "Enablement View",
+      "mainImage": "https://salesifyme.com/ed-img.png",
+      "imageHint": "training presentation",
+      "description": "Designing training that drives business results.",
+      "challenges": [
+        "Proving ROI of training programs",
+        "Designing generic, one-size-fits-all training"
+      ],
+      "howWeHelp": [
+        "Diagnose skill gaps before designing training.",
+        "Measure training effectiveness with data.",
+        "Demonstrate concrete enablement ROI.",
+        "Create personalized learning paths for every rep.",
+        "Align training content to specific competency gaps.",
+        "Track skill improvement post-training initiative."
+      ],
+      "howWeHelpText": "Stop guessing what training is needed. Use real capability data to build enablement that moves the needle on revenue.",
+      "metric": {
+        "title": "Training Program ROI",
+        "value": "3.5x"
+      },
+      "outcomes": [
+        {
+          "value": "3.5x",
+          "label": "ROI on targeted training programs"
+        },
+        {
+          "value": "+40%",
+          "label": "Increase in training content adoption"
+        }
+      ],
+      "quote": {
+        "text": "We finally have a closed-loop system. We diagnose, train, and measure. No more 'spray and pray' enablement.",
+        "author": "Director of Sales Enablement, Fortune 500"
+      }
+    },
+    {
+      "id": "revops-leaders",
+      "title": "RevOps Leaders",
+      "viewName": "RevOps View",
+      "mainImage": "https://salesifyme.com/rl-img.png",
+      "imageHint": "data dashboard",
+      "description": "Architects of the revenue engine.",
+      "challenges": [
+        "Lack of predictive capability data",
+        "Inaccurate sales forecasting models"
+      ],
+      "howWeHelp": [
+        "Integrate capability data into your stack.",
+        "Correlate skills with revenue outcomes.",
+        "Identify early performance warning signs.",
+        "Enhance lead and opportunity scoring models.",
+        "Diagnose sales stage capability bottlenecks.",
+        "Inform territory planning and quota allocation."
+      ],
+      "metric": {
+        "title": "Forecast Accuracy Lift",
+        "value": "+12%"
+      },
+      "outcomes": [
+        {
+          "value": "+12%",
+          "label": "Improvement in sales forecast accuracy"
+        },
+        {
+          "value": "-15%",
+          "label": "Reduction in average sales cycle"
+        }
+      ],
+      "quote": {
+        "text": "Capability data is the missing link in our revenue intelligence. We can finally connect the 'who' with the 'how'.",
+        "author": "Head of RevOps, B2B SaaS"
+      }
+    }
+  ],
+  "individualRadar": [
+    {
+      "competency": "Discovery",
+      "Current Rep": 85,
+      "Top Performer": 90
+    },
+    {
+      "competency": "Negotiation",
+      "Current Rep": 48,
+      "Top Performer": 85
+    },
+    {
+      "competency": "Closing",
+      "Current Rep": 65,
+      "Top Performer": 88
+    },
+    {
+      "competency": "Product Knowledge",
+      "Current Rep": 82,
+      "Top Performer": 75
+    },
+    {
+      "competency": "Objection Handling",
+      "Current Rep": 52,
+      "Top Performer": 80
+    },
+    {
+      "competency": "Pipeline Rigour",
+      "Current Rep": 78,
+      "Top Performer": 92
+    }
+  ],
+  "productRadar": [
+    {
+      "subject": "Discovery",
+      "A": 78,
+      "B": 95
+    },
+    {
+      "subject": "Negotiation",
+      "A": 62,
+      "B": 88
+    },
+    {
+      "subject": "Closing",
+      "A": 85,
+      "B": 92
+    },
+    {
+      "subject": "Product",
+      "A": 70,
+      "B": 89
+    },
+    {
+      "subject": "CRM",
+      "A": 55,
+      "B": 82
+    },
+    {
+      "subject": "Strategy",
+      "A": 68,
+      "B": 87
+    }
+  ],
+  "heroCounters": [
+    {
+      "number": 1100,
+      "suffix": "+",
+      "label": "Sales Professionals Assessed"
+    },
+    {
+      "number": 68,
+      "suffix": "%",
+      "label": "Average Skill Improvement"
+    },
+    {
+      "number": 25,
+      "suffix": "%",
+      "label": "Win-Rate Boost Across Teams"
+    }
+  ],
+  "caseStudy": [
+    {
+      "month": "Month 1",
+      "before": 45,
+      "after": 48
+    },
+    {
+      "month": "Month 2",
+      "before": 52,
+      "after": 55
+    },
+    {
+      "month": "Month 3",
+      "before": 48,
+      "after": 62
+    },
+    {
+      "month": "Month 4",
+      "before": 61,
+      "after": 75
+    },
+    {
+      "month": "Month 5",
+      "before": 55,
+      "after": 82
+    },
+    {
+      "month": "Month 6",
+      "before": 65,
+      "after": 89
+    }
+  ],
+  "caseStudyResults": [
+    {
+      "value": "+23 pts",
+      "label": "Avg Team SPI Increase"
+    },
+    {
+      "value": "+18%",
+      "label": "Win Rate Improvement"
+    },
+    {
+      "value": "2.4x",
+      "label": "Coaching Efficiency"
+    },
+    {
+      "value": "+15%",
+      "label": "Sales Cycle Reduction"
+    }
+  ],
+  "platformOutcomes": [
+    {
+      "value": "68%",
+      "label": "Average Skill Improvement in 6 Months"
+    },
+    {
+      "value": "3.5x",
+      "label": "ROI on Targeted Training Spend"
+    },
+    {
+      "value": "25%",
+      "label": "Increase in Reps Meeting Quota"
+    },
+    {
+      "value": "12%",
+      "label": "Improvement in Forecast Accuracy"
+    }
+  ],
+  "productMenu": [
+    {
+      "title": "SPI Core",
+      "subtitle": "Skill Assessment",
+      "href": "/products/spi-core"
+    },
+    {
+      "title": "Pathfinder",
+      "subtitle": "Personalised Growth Plans",
+      "href": "/products/pathfinder"
+    },
+    {
+      "title": "Sales Arena",
+      "subtitle": "AI Roleplay Practice",
+      "href": "/products/sales-arena"
+    },
+    {
+      "title": "SCI",
+      "subtitle": "Call Conversation Intelligence",
+      "href": "/products/sci"
+    },
+    {
+      "title": "Scout",
+      "subtitle": "AI Hiring Interviews",
+      "href": "/products/scout"
+    },
+    {
+      "title": "Vault",
+      "subtitle": "Content Resource Library",
+      "href": "/products/vault"
+    },
+    {
+      "title": "LMS",
+      "subtitle": "Extended Learning Modules",
+      "href": "/products/lms"
+    },
+    {
+      "title": "Tracer Bullet",
+      "subtitle": "Progress Tracking",
+      "href": "/products/tracer-bullet"
+    },
+    {
+      "title": "Communication",
+      "subtitle": "Team Collaboration",
+      "href": "/products/communication"
+    }
+  ],
+  "lightTokens": {
+    "--background": "0 0% 96.86%",
+    "--foreground": "0 0% 10.59%",
+    "--card": "0 0% 100%",
+    "--card-foreground": "0 0% 10.59%",
+    "--popover": "0 0% 100%",
+    "--popover-foreground": "0 0% 10.59%",
+    "--tone-purple-foreground": "272.09 71.67% 47.06%",
+    "--tone-purple-surface": "270 100% 98.04%",
+    "--tone-violet-foreground": "263.39 69.96% 50.39%",
+    "--tone-violet-surface": "250 100% 97.65%",
+    "--tone-indigo-foreground": "244.52 57.94% 50.59%",
+    "--tone-indigo-surface": "225.88 100% 96.67%",
+    "--tone-cyan-foreground": "192.92 82.28% 30.98%",
+    "--tone-cyan-surface": "183.16 100% 96.27%",
+    "--tone-pink-foreground": "335.06 77.57% 41.96%",
+    "--tone-pink-surface": "327.27 73.33% 97.06%",
+    "--primary": "22.97 100% 40.98%",
+    "--primary-foreground": "0 0% 100%",
+    "--primary-hover": "23 70% 53%",
+    "--primary-active": "23 100% 37%",
+    "--destructive": "15 99% 40%",
+    "--destructive-foreground": "0 0% 100%",
+    "--secondary": "0 0% 100%",
+    "--secondary-foreground": "23 100% 37%",
+    "--muted": "0 0% 91.37%",
+    "--muted-foreground": "0 0% 40.78%",
+    "--accent": "22.5 64% 94.5%",
+    "--accent-foreground": "23 100% 37%",
+    "--border": "0 0% 91.37%",
+    "--input": "0 0% 91.37%",
+    "--ring": "22.97 100% 40.98%",
+    "--radius": "1.875rem",
+    "--orange-500": "#BE4900",
+    "--orange-400": "#D15000",
+    "--orange-300": "#DA7333",
+    "--orange-200": "#E08A54",
+    "--orange-100": "#F1C9B0",
+    "--orange-50": "#FAEEE6",
+    "--grey-500": "#1B1B1B",
+    "--grey-400": "#4B4B4B",
+    "--grey-300": "#686868",
+    "--grey-200": "#989898",
+    "--grey-100": "#B9B9B9",
+    "--grey-50": "#E9E9E9",
+    "--cta-default": "radial-gradient(60% 120% at 50% 100%,rgba(255,200,0,.6),transparent 70%),linear-gradient(90deg,#D15000,#FF6A00 50%,#FF9500)",
+    "--cta-active": "radial-gradient(60% 120% at 50% 100%,rgba(255,200,0,.6),transparent 70%),linear-gradient(90deg,#BE4900,#E55F00 50%,#E58600)",
+    "--elev-1": "0 1px 2px rgba(0,0,0,.06)",
+    "--elev-2": "0 4px 12px rgba(0,0,0,.08)",
+    "--elev-3": "0 12px 32px rgba(0,0,0,.12)",
+    "--focus-ring": "0 0 0 3px rgba(209,80,0,.25)",
+    "--brand-foreground": "22.22 100% 37.06%",
+    "--surface-inset": "0 0% 96.86%",
+    "--chart-track": "0 0% 91.37%",
+    "--chart-1": "22.97 100% 40.98%",
+    "--chart-2": "0 0% 10.59%",
+    "--chart-3": "0 0% 40.78%",
+    "--chart-4": "22.67 75.42% 64.9%",
+    "--chart-5": "22.8 69.44% 85.88%",
+    "--success-foreground": "120 76% 25%",
+    "--success-surface": "140 68% 96%",
+    "--success-border": "135 34% 68%",
+    "--warning-foreground": "39 100% 30%",
+    "--warning-surface": "44 100% 96%",
+    "--warning-border": "46 100% 77%",
+    "--danger-foreground": "15 99% 40%",
+    "--danger-surface": "14 100% 95%",
+    "--danger-border": "14 68% 60%",
+    "--info-foreground": "224.28 76.33% 48.04%",
+    "--info-surface": "217 91% 93%",
+    "--info-border": "217 91% 85%"
+  },
+  "sections": [
+    {
+      "id": null,
+      "class": [
+        "w-full",
+        "relative",
+        "bg-gradient-to-br",
+        "from-blue-50",
+        "via-card",
+        "to-orange-50",
+        "text-foreground",
+        "pb-16"
+      ],
+      "heading": [
+        "Transform Guesswork Into Growth",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "id": "problem",
+      "class": [
+        "bg-card",
+        "pt-32",
+        "md:pt-48",
+        "pb-20",
+        "md:pb-32",
+        "overflow-hidden"
+      ],
+      "heading": [
+        "Sales Performance Is Visible. Sales Capability Is Not.",
+        "Coaching Without Data",
+        "Delayed Gap Identification",
+        "Unknown Success Drivers",
+        "Misallocated Budgets"
+      ]
+    },
+    {
+      "id": null,
+      "class": [
+        "py-20",
+        "md:py-32",
+        "bg-[#F7F8FA]",
+        "relative",
+        "overflow-hidden"
+      ],
+      "heading": [
+        "A Complete Ecosystem for Sales Excellence",
+        "AI Roleplay Engine",
+        "Performance Index",
+        "Conversation Intelligence",
+        "Performance Tracking",
+        "Learning Path",
+        "See it live in 15 mins"
+      ]
+    },
+    {
+      "id": "personas",
+      "class": [
+        "relative",
+        "py-20",
+        "md:py-32",
+        "bg-gradient-to-br",
+        "from-blue-50",
+        "via-card",
+        "to-orange-50",
+        "text-foreground"
+      ],
+      "heading": [
+        "Who Salesifyme Is For",
+        "Sales Leaders & VPs",
+        "Platform Capabilities Leadership View"
+      ]
+    },
+    {
+      "id": "platform-views",
+      "class": [
+        "relative",
+        "py-20",
+        "md:py-32",
+        "bg-gradient-to-br",
+        "from-blue-50",
+        "via-card",
+        "to-orange-50",
+        "text-foreground",
+        "overflow-hidden"
+      ],
+      "heading": [
+        "Two Powerful Views. Complete Clarity.",
+        "Your Team's Capability Map",
+        "Actionable Insight"
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "class": [
+        "py-20",
+        "md:py-20",
+        "bg-gradient-to-r",
+        "from-surface-inset",
+        "via-orange-100/20",
+        "to-surface-inset"
+      ],
+      "heading": [
+        "From Assessment To Action In 4 Simple Steps",
+        "Complete The SPI Assessment",
+        "Receive Your SPI Report",
+        "Follow Your Action Plan",
+        "Track Progress & Reassess"
+      ]
+    },
+    {
+      "id": null,
+      "class": [
+        "py-20",
+        "md:py-32",
+        "bg-surface-inset",
+        "overflow-hidden"
+      ],
+      "heading": [
+        "Close Competency Gaps Automatically.",
+        "Advanced Negotiation Playbooks"
+      ]
+    },
+    {
+      "id": "voice-intelligence",
+      "class": [
+        "py-20",
+        "md:py-32",
+        "bg-card",
+        "overflow-hidden"
+      ],
+      "heading": [
+        "Quantify Every Conversation."
+      ]
+    },
+    {
+      "id": "differentiation",
+      "class": [
+        "relative",
+        "py-20",
+        "md:py-32",
+        "bg-gradient-to-br",
+        "from-blue-50",
+        "via-card",
+        "to-orange-50",
+        "text-foreground"
+      ],
+      "heading": [
+        "Why Sales leaders Choose Salesifyme Over Generic Enablement Platforms",
+        "Diagnostic-First",
+        "17-Competency Science",
+        "AI-Powered Personalization",
+        "Manager Dashboard Intelligence",
+        "Continuous Capability Tracking",
+        "Built For Sales"
+      ]
+    },
+    {
+      "id": "outcomes",
+      "class": [
+        "relative",
+        "py-12",
+        "md:py-20",
+        "bg-gradient-to-br",
+        "from-blue-100",
+        "via-card",
+        "to-orange-100",
+        "text-foreground"
+      ],
+      "heading": [
+        "Real Results From Sales teams Using Salesifyme",
+        "Case Study: Mid-Market SaaS Team"
+      ]
+    },
+    {
+      "id": "mentors",
+      "class": [
+        "py-20",
+        "md:py-32",
+        "bg-card",
+        "relative",
+        "overflow-hidden"
+      ],
+      "heading": [
+        "Learn From India's Elite Sales Leaders",
+        "Kishlaya Mishra",
+        "Hemant Suthar",
+        "Vikramaditya Sen"
+      ]
+    },
+    {
+      "id": "pricing",
+      "class": [
+        "py-20",
+        "md:py-32",
+        "bg-gradient-to-br",
+        "from-blue-50",
+        "via-card",
+        "to-orange-50",
+        "text-foreground"
+      ],
+      "heading": [
+        "Choose The Program That Matches Your Growth Stage",
+        "Pilot Pack",
+        "Growth Program",
+        "Executive Suite",
+        "Feature Comparison"
+      ]
+    },
+    {
+      "id": null,
+      "class": [
+        "relative",
+        "py-20",
+        "md:py-32",
+        "bg-gradient-to-br",
+        "from-blue-50/70",
+        "via-card",
+        "to-orange-100/40",
+        "text-foreground"
+      ],
+      "heading": [
+        "A trusted sales platform",
+        "Security",
+        "Privacy",
+        "Governance"
+      ]
+    },
+    {
+      "id": "testimonials",
+      "class": [
+        "py-20",
+        "md:py-32",
+        "bg-gradient-to-br",
+        "from-blue-50",
+        "via-card",
+        "to-orange-50",
+        "text-foreground"
+      ],
+      "heading": [
+        "Trusted By Forward-Thinking Sales Organizations"
+      ]
+    },
+    {
+      "id": "book-demo",
+      "class": [
+        "py-20",
+        "md:py-32",
+        "bg-surface-inset",
+        "overflow-hidden"
+      ],
+      "heading": [
+        "Ready to build a winning sales culture?"
+      ]
+    }
+  ],
+  "images": [
+    "https://salesifyme.com/Hero-dashboard.png",
+    "https://salesifyme.com/Silverish-logo-no-bg.png",
+    "https://salesifyme.com/differentiators_c1.png",
+    "https://salesifyme.com/differentiators_c2.png",
+    "https://salesifyme.com/differentiators_c3.png",
+    "https://salesifyme.com/differentiators_c4.png",
+    "https://salesifyme.com/differentiators_c5.png",
+    "https://salesifyme.com/differentiators_c6.png",
+    "https://salesifyme.com/logo-without-bg.png",
+    "https://salesifyme.com/problem-card-1.png",
+    "https://salesifyme.com/problem-card-2.png",
+    "https://salesifyme.com/problem-card-3.png",
+    "https://salesifyme.com/problem-card-4.png",
+    "https://salesifyme.com/sl-img.png",
+    "https://www.facebook.com/tr?id=1064157337314206&ev=PageView&noscript=1"
+  ],
+  "platformMenu": [
+    {
+      "title": "Who Salesifyme is For",
+      "href": "/#personas"
+    },
+    {
+      "title": "Platform Views",
+      "href": "/#platform-views"
+    },
+    {
+      "title": "How It Works",
+      "href": "/#how-it-works"
+    },
+    {
+      "title": "Outcomes",
+      "href": "/#outcomes"
+    }
+  ],
+  "roleplayMessages": [
+    {
+      "role": "ai",
+      "text": "Hi! I'm exploring budget options for Q4. What can you offer us?",
+      "avatar": "BU",
+      "color": "bg-violet-100 text-violet-700"
+    },
+    {
+      "role": "user",
+      "text": "Great question! Let me walk you through our ROI-first approach…",
+      "avatar": "YO",
+      "color": "bg-primary/10 text-brand-foreground"
+    },
+    {
+      "role": "ai",
+      "text": "Sounds promising. Can you show me a case study?",
+      "avatar": "BU",
+      "color": "bg-violet-100 text-violet-700"
+    }
+  ],
+  "productWaveHeights": [
+    6,
+    14,
+    8,
+    18,
+    10,
+    22,
+    12,
+    16,
+    8,
+    20,
+    14,
+    10,
+    18,
+    8,
+    24,
+    12,
+    16,
+    6,
+    20,
+    14
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "captured": "2026-11-26 Asia/Kolkata",
+  "source": "https://salesifyme.com/",
+  "files": [
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/11-dd9dc49774f39096.js",
+      "localPath": "source/11-dd9dc49774f39096.js",
+      "sha256": "2afabc00c4791663a1057ee04be63f37a61a4ad05d14568a5fb857bb68f4e44a"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/1255-de0c1abd22c7cccd.js",
+      "localPath": "source/1255-de0c1abd22c7cccd.js",
+      "sha256": "1cc000c37fa1eacba9882966370cb3e7a967a85e4888c6d59cf5f81e87ecb26c"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/2460-ee958904a5e5e69c.js",
+      "localPath": "source/2460-ee958904a5e5e69c.js",
+      "sha256": "5ea07bfc938dbe57cf80f35b21e33ba0b7533beac63802959f54702a61c33e6e"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/2594-b0c69dc8ee9afacb.js",
+      "localPath": "source/2594-b0c69dc8ee9afacb.js",
+      "sha256": "ca4385d4ef5899c6ac0ebf12e50ea5a4442e206a8cf9a0f81570a0ebc62f4936"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/2619-04bc32f026a0d946.js",
+      "localPath": "source/2619-04bc32f026a0d946.js",
+      "sha256": "a9b6c2213ea787a015c0169d198b4a90d7a44a0cc17abb0d132e8362d3016ced"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/3085-545cdd4675dbc831.js",
+      "localPath": "source/3085-545cdd4675dbc831.js",
+      "sha256": "53dafd05c02c81de35b83e35ff6a62c3e7eabeb64e5e20c3f517e7ad3395c01f"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/3118-59c79f84b00bbd52.js",
+      "localPath": "source/3118-59c79f84b00bbd52.js",
+      "sha256": "4ee92b3cb498025d80df585e7f48d4445253578b0a2adf9f9707487c3c0b1160"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/3697-7431d5e6868f831f.js",
+      "localPath": "source/3697-7431d5e6868f831f.js",
+      "sha256": "f1821740f1eb54b9cbeaebb7d75efee7e48cf6fce8bce70e07280d0dd10768e2"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/3762-def0979dd8a7d7a6.js",
+      "localPath": "source/3762-def0979dd8a7d7a6.js",
+      "sha256": "f312a6e0b52ebc2930451a3b79b992afd922c1b07e3c68d13064889fc0ac07b6"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/4542-8f929c30333d3c3d.js",
+      "localPath": "source/4542-8f929c30333d3c3d.js",
+      "sha256": "9afd0e876b95db742a2879e3655f8f5a1e52989b0964ced23929a7b6c2b8282b"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/4990-4924c7ca20e5f164.js",
+      "localPath": "source/4990-4924c7ca20e5f164.js",
+      "sha256": "3d8987abf6e30501969fb9fa6084f4afb0d96214a0f1d122429ddb7148fc59a0"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/4bd1b696-182b6b13bdad92e3.js",
+      "localPath": "source/4bd1b696-182b6b13bdad92e3.js",
+      "sha256": "ac61824cbe55db2ff6a8d8a22e8427dc3ddba120242a077e944ee4159ed7c5fc"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/5239-fd1f2ddd6bc959f1.js",
+      "localPath": "source/5239-fd1f2ddd6bc959f1.js",
+      "sha256": "59324ebac04cdbb31a0850de49e16f4be716ec1c3a88f4e0a939fd2d1b4c004d"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/5707-21fed77991cdc3d0.js",
+      "localPath": "source/5707-21fed77991cdc3d0.js",
+      "sha256": "4adc179eaa1be85852e66017f679450a6dd04e516732a3b044a50fb9b6d96e4c"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/6611-fd3ecb4300f77162.js",
+      "localPath": "source/6611-fd3ecb4300f77162.js",
+      "sha256": "c526607559f28141a5166ce063b907e46dea876f97d8188ac61c64be45ae6478"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/6630-7011bac1a7fb72bf.js",
+      "localPath": "source/6630-7011bac1a7fb72bf.js",
+      "sha256": "3b1b7be8f9f1e34fe0906ae5204b5582378c02458d2525eb4d7b0861cf7f4fd2"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/7150-61713de243d51cf3.js",
+      "localPath": "source/7150-61713de243d51cf3.js",
+      "sha256": "9b6999a975ed4af901f34146148f82f49e2ecf8480c61712f7736b8ec54cbed4"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/7921-68cfb6cdb2ea2fe3.js",
+      "localPath": "source/7921-68cfb6cdb2ea2fe3.js",
+      "sha256": "7f881a3e5cb56b8ebbf5bf71bd73e4036fabe702bc037c582115519126663193"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/7c86ec74-7017a9e5aa2f04fb.js",
+      "localPath": "source/7c86ec74-7017a9e5aa2f04fb.js",
+      "sha256": "98bb7cbe7b7d5338e580859806dfddc1dd2b470ea4a695b394c4c65862aab873"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/819-f9e86ce010b8c32a.js",
+      "localPath": "source/819-f9e86ce010b8c32a.js",
+      "sha256": "cc83acbd4c379d3bc3837dbddace729c7159689cf4c7067da724fd4e2ff0d6dd"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/822-bfeaa0378e52e14e.js",
+      "localPath": "source/822-bfeaa0378e52e14e.js",
+      "sha256": "e0b9c12e7acb0477dc75cab42c4cbfdecb3e565840ea6ebc5ad4d8fa1daef4d8"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/8645-3d887f807f97da6c.js",
+      "localPath": "source/8645-3d887f807f97da6c.js",
+      "sha256": "b93b2aff51b8cb71892990c9eb56ce18d54a26d4f14c6b732fadb12d9fee58f7"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/9334-fb1d7d30355d40e1.js",
+      "localPath": "source/9334-fb1d7d30355d40e1.js",
+      "sha256": "7834ebf8b8fd561e0f663b03bbddd3237826eb31f73101bc211112a57c87e96d"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/9511-97a38666ca247539.js",
+      "localPath": "source/9511-97a38666ca247539.js",
+      "sha256": "404aee2f4f4dd81c26d6711a878b41c0906ad857a1f821995c6a2753410df6e1"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/9972-6552c6c71285a15a.js",
+      "localPath": "source/9972-6552c6c71285a15a.js",
+      "sha256": "836d1c36e6e2f4e6ca41999790c778afe9294aefe8978d5308f2b19ed862ece8"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/app/error-30c9c382d5e9c206.js",
+      "localPath": "source/error-30c9c382d5e9c206.js",
+      "sha256": "1549a9c2863900fe837752ad4d0d599ab66c22066d3d3c762dcbe596323d899c"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/app/layout-2c6392d5bb148271.js",
+      "localPath": "source/layout-2c6392d5bb148271.js",
+      "sha256": "8e2af764a868e4b27e43cd877495066151799b7c79d925fcb78c6e019e1d2ca7"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/app/page-61a2f4d3f233c792.js",
+      "localPath": "source/page-61a2f4d3f233c792.js",
+      "sha256": "780cea8ec2ce740e117f0779f8be5f6ec9d6c37df2c815d544cc32973589351f"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/bc9e92e6-1a486ffa9de7036b.js",
+      "localPath": "source/bc9e92e6-1a486ffa9de7036b.js",
+      "sha256": "a1fe570278dd95bcc6928dcf526d2097ae45b4efb63b89c3534ed12c46b48f27"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/main-app-43b4b242c17d47ff.js",
+      "localPath": "source/main-app-43b4b242c17d47ff.js",
+      "sha256": "3f72b5ca3750c6480f3b1853645b90b71dbb903ba00bd3543b9113327fd7980f"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/polyfills-42372ed130431b0a.js",
+      "localPath": "source/polyfills-42372ed130431b0a.js",
+      "sha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/chunks/webpack-ee33f1588ad6372f.js",
+      "localPath": "source/webpack-ee33f1588ad6372f.js",
+      "sha256": "e2b6ae2bbf9e25db9eaf956271143cdde7b773bcef0edca746e40d632e1cb8f8"
+    },
+    {
+      "url": "https://salesifyme.com/_next/static/css/ad70a9678b3edf54.css",
+      "localPath": "source/ad70a9678b3edf54.css",
+      "sha256": "a25ba7eb9b3fe4588cc615fb4f08aa67e299f587674dc7fa47cef4d57d3945cb"
+    }
+  ]
+}

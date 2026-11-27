@@ -1,0 +1,117 @@
+{
+  "source": "https://salesifyme.com/",
+  "evidenceType": "delivered-JavaScript-static-observation",
+  "productSpiRadar": {
+    "wrapperClassName": "w-full flex-shrink-0",
+    "wrapperStyle": { "height": 180 },
+    "responsiveContainer": { "width": "100%", "height": "100%" },
+    "chart": { "type": "RadarChart", "cx": "50%", "cy": "50%", "outerRadius": "70%" },
+    "dataKey": "subject",
+    "grid": { "stroke": "hsl(var(--border))" },
+    "angleAxis": { "dataKey": "subject", "tick": { "fill": "hsl(var(--muted-foreground))", "fontSize": 9 } },
+    "series": [
+      { "name": "You", "dataKey": "A", "stroke": "hsl(var(--primary))", "fill": "hsl(var(--primary))", "fillOpacity": 0.35, "strokeWidth": 2 },
+      { "name": "Top 10%", "dataKey": "B", "stroke": "#6366f1", "fill": "#6366f1", "fillOpacity": 0.08, "strokeWidth": 1.5, "strokeDasharray": "4 2" }
+    ],
+    "tooltip": null,
+    "legend": "Manual HTML below chart, labels You and Top 10%; not a Recharts Legend",
+    "dataReference": "dynamic-data.json/productRadar"
+  },
+  "individualRadar": {
+    "chartContainerClassName": "w-full aspect-square h-[400px]",
+    "chart": { "type": "RadarChart" },
+    "grid": { "stroke": "hsl(var(--border))" },
+    "angleAxis": { "dataKey": "competency", "tick": { "fill": "hsl(var(--muted-foreground))", "fontSize": 12 } },
+    "series": [
+      { "name": "Current Rep", "dataKey": "Current Rep", "stroke": "hsl(var(--chart-1))", "fill": "hsl(var(--chart-1))", "fillOpacity": 0.6 },
+      { "name": "Top Performer", "dataKey": "Top Performer", "stroke": "hsl(var(--info-foreground))", "fill": "hsl(var(--info-foreground))", "fillOpacity": 0.5 }
+    ],
+    "chartContainerConfig": {
+      "Current Rep": { "label": "Current Rep", "color": "hsl(var(--chart-1))" },
+      "Top Performer": { "label": "Top Performer", "color": "hsl(var(--info-foreground))" }
+    },
+    "legend": { "component": "Legend", "wrapperStyle": { "color": "hsl(var(--muted-foreground))" }, "defaults": { "iconSize": 14, "layout": "horizontal", "align": "center", "verticalAlign": "bottom" } },
+    "tooltip": null,
+    "dataReference": "dynamic-data.json/individualRadar",
+    "moduleResolution": "page imports eu=t(7620); 3118-59c79f84b00bbd52.js module7620 exports s:()=>I; I.displayName=Legend"
+  },
+  "outcomesAreaChart": {
+    "wrapperClassName": "flex-grow h-64 mb-6",
+    "chartContainerClassName": "w-full h-full",
+    "chart": { "type": "AreaChart", "accessibilityLayer": true, "margin": { "top": 5, "right": 20, "left": -10, "bottom": 5 } },
+    "chartContainerConfig": {
+      "before": { "label": "Before Salesifyme", "color": "hsl(var(--muted-foreground))" },
+      "after": { "label": "After Salesifyme", "color": "hsl(var(--primary))" }
+    },
+    "gradients": [
+      { "id": "colorAfter", "x1": "0", "y1": "0", "x2": "0", "y2": "1", "stops": [ { "offset": "5%", "stopColor": "var(--color-after)", "stopOpacity": 0.8 }, { "offset": "95%", "stopColor": "var(--color-after)", "stopOpacity": 0 } ] },
+      { "id": "colorBefore", "x1": "0", "y1": "0", "x2": "0", "y2": "1", "stops": [ { "offset": "5%", "stopColor": "var(--color-before)", "stopOpacity": 0.3 }, { "offset": "95%", "stopColor": "var(--color-before)", "stopOpacity": 0 } ] }
+    ],
+    "cartesianGrid": { "strokeDasharray": "3 3", "vertical": false, "stroke": "hsl(var(--muted-foreground) / 0.1)" },
+    "xAxis": { "dataKey": "month", "stroke": "hsl(var(--muted-foreground))", "tickLine": false, "axisLine": false, "tick": { "fill": "hsl(var(--muted-foreground))", "fontSize": 12 } },
+    "yAxis": { "stroke": "hsl(var(--muted-foreground))", "tickLine": false, "axisLine": false, "tick": { "fill": "hsl(var(--muted-foreground)/10)", "fontSize": 12 }, "tickFormatter": "value + '%'" },
+    "series": [
+      { "component": "Area", "type": "monotone", "dataKey": "before", "name": "Before SPI", "stroke": "var(--color-before)", "fill": "url(#colorBefore)", "strokeWidth": 2 },
+      { "component": "Area", "type": "monotone", "dataKey": "after", "name": "After SPI", "stroke": "var(--color-after)", "fill": "url(#colorAfter)", "strokeWidth": 2 }
+    ],
+    "tooltip": {
+      "cursor": false,
+      "customComponent": "ChartTooltip",
+      "indicator": "dot",
+      "labelClassName": "text-body-medium",
+      "className": "bg-card/80 backdrop-blur-sm border-border/50",
+      "baseClassName": "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-body-small shadow-xl",
+      "headerLabel": "Hovered month (Recharts label), no formatter",
+      "rowKeyResolution": "nameKey || payload.name || payload.dataKey || 'value'",
+      "rowLabelResolution": "chartConfig[resolvedKey].label when found, otherwise payload.name",
+      "expectedVisibleRowLabels": ["Before SPI", "After SPI"],
+      "rowValueFormat": "value.toLocaleString(); no percent suffix",
+      "valueClassName": "font-mono font-medium tabular-nums text-foreground",
+      "limitation": "Expected visible labels are inferred from static custom-tooltip resolution and explicit series names; compare browser hover state before final fidelity claim."
+    },
+    "legend": null,
+    "dataReference": "dynamic-data.json/caseStudy"
+  },
+  "mobileHeader": {
+    "headerClassName": "sticky top-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border",
+    "headerMotion": { "visible": { "y": 0 }, "hidden": { "y": "-100%" }, "transition": { "duration": 0.35, "ease": "easeInOut" }, "hideRule": "scrolling downward with scrollY > 150" },
+    "containerClassName": "container mx-auto px-4 sm:px-6 lg:px-8",
+    "rowClassName": "flex h-20 items-center justify-between",
+    "toggleWrapperClassName": "lg:hidden",
+    "toggle": { "element": "Button", "variant": "ghost", "size": "icon", "srText": "Toggle menu", "iconClassName": "h-6 w-6", "state": "Menu icon when closed; X icon when open" },
+    "drawer": {
+      "element": "div",
+      "className": "lg:hidden bg-background border-t",
+      "children": [
+        {
+          "element": "div",
+          "className": "space-y-1 px-2 pt-2 pb-3 sm:px-3",
+          "children": [
+            {
+              "element": "div",
+              "children": [
+                { "element": "h3", "className": "px-3 py-2 text-label-medium text-foreground", "text": "The Platform" },
+                { "element": "a", "repeatFrom": "dynamic-data.json/platformMenu", "className": "block rounded-md px-3 py-2 text-label-large text-muted-foreground hover:bg-muted hover:text-brand-foreground ml-3", "onClick": "close drawer" }
+              ]
+            },
+            { "element": "a", "href": "/mentors", "text": "Mentors", "className": "block rounded-md px-3 py-2 text-label-large text-muted-foreground hover:bg-muted hover:text-brand-foreground", "onClick": "close drawer" },
+            { "element": "a", "href": "/#pricing", "text": "Plans", "className": "block rounded-md px-3 py-2 text-label-large text-muted-foreground hover:bg-muted hover:text-brand-foreground", "onClick": "close drawer" }
+          ]
+        },
+        {
+          "element": "div", "className": "border-t border-border pt-4 pb-3",
+          "children": [
+            {
+              "element": "div", "className": "flex items-center justify-center gap-4 px-2",
+              "children": [
+                { "element": "Button asChild", "variant": "ghost", "className": "flex-1", "link": { "href": "/login", "text": "Login" } },
+                { "element": "Button asChild", "className": "flex-1", "link": { "href": "/signup", "text": "Get Started" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "preservationNote": "Products grid exists only in desktop navigation in this source component. The mobile drawer does not contain Products."
+  }
+}
