@@ -256,6 +256,7 @@ export default function OriginalSection({ sectionKey="problem", initialPersona=0
     }
     return <div ref={root} className="original-section font-sans antialiased" data-theme="light" data-role-motion={sectionKey==="personas" && animate && !isCanvas ? "" : undefined} onClick={click} onKeyDown={keydown} style={{...style,width:"100%",height:"auto",position:style?.position||"relative",overflow:"visible",fontFamily:'"Public Sans",sans-serif',fontSize:16,lineHeight:1.5,color:"#1B1B1B",background:sectionKey==="header"?"transparent":"#F7F7F7",isolation:"isolate"}}>
         <link rel="stylesheet" href={fontUrl}/>
+        {sectionKey==="hero-product" && <style>{`@media (min-width:768px) and (max-width:1280px){.original-section section :is([class~="md:-right-20"], [class~="md:-right-24"]){right:0}.original-section section :is([class~="md:-left-20"], [class~="md:-left-24"]){left:0}}`}</style>}
         <style>{SOURCE_CSS}{String.raw`.original-section #platform-views .lg\:col-span-3{min-width:0;max-width:100%}.original-section #platform-views .lg\:col-span-3>div{max-width:100%}`}</style>
         {sectionKey==="personas" && <style>{/*__PERSONA_CSS__*/}</style>}
         <div dangerouslySetInnerHTML={{__html:markup}}/>

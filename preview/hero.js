@@ -133,22 +133,28 @@ function KineticGridBackground({ paused, staticScene }) {
         ctx.lineWidth = 1.2;
         ctx.stroke();
       }
-      if (!paused && !staticScene) frame = requestAnimationFrame(draw);
+      if (!paused && !staticScene && (ripples.length || Math.abs(mouse.x - target.x) + Math.abs(mouse.y - target.y) > 0.5)) frame = requestAnimationFrame(draw);
     }
+    const wake = () => {
+      if (visible && !frame) frame = requestAnimationFrame(draw);
+    };
     const move = (e) => {
       if (paused || staticScene || e.pointerType !== "mouse") return;
       const r = host.getBoundingClientRect();
       target.x = e.clientX - r.left;
       target.y = e.clientY - r.top;
+      wake();
     };
     const leave = () => {
-      target.x = -9999;
-      target.y = -9999;
+      mouse.x = target.x = -9999;
+      mouse.y = target.y = -9999;
+      wake();
     };
     const click = (e) => {
       if (paused || staticScene || e.target.closest("a,button")) return;
       const r = host.getBoundingClientRect();
       ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, radius: 0, opacity: 1, born: performance.now() });
+      wake();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
@@ -223,10 +229,26 @@ function SalesifyHero(input) {
     });
     const count = Math.round(Math.min(mobile ? 2600 : 6e3, Math.max(400, props.density)));
     const points = Array.from({ length: count }, (_, i) => logoPoint(i, count));
+    const formations = points.map((_, i) => {
+      const a = i * 2.399963;
+      const random = Math.sin(i * 78.233 + 1.2) * 43758.5453;
+      const r = random - Math.floor(random);
+      const scatter = { x: Math.cos(a) * (0.65 + r * 0.6), y: Math.sin(a * 1.31) * 1.05, z: Math.sin(a) * 0.3 };
+      const bar = i % 8;
+      const level = Math.floor(i / 8) % 83 / 82;
+      const barHeight = 0.28 + bar / 7 * 1.12;
+      const rx = -0.9 + bar / 7 * 1.8 + Math.sin(i * 4.3) * 0.04;
+      const ry = -0.65 + level * barHeight;
+      const face = i % 6, flip = Math.floor(i / 6) % 2, grid2 = Math.floor(i / 12) % 4 / 3 * 1.45 - 0.725, u = Math.floor(i / 48) % 125 / 124 * 1.45 - 0.725;
+      const fixed = face < 3 ? -0.725 : 0.725, plane = face % 3, aa = flip ? u : grid2, bb = flip ? grid2 : u;
+      const cubeX = plane === 0 ? fixed : aa, cubeY = plane === 1 ? fixed : plane === 0 ? aa : bb, cubeZ = plane === 2 ? fixed : bb;
+      const tilt = -0.32, tiltY = cubeY * Math.cos(tilt) - cubeZ * Math.sin(tilt), tiltZ = cubeY * Math.sin(tilt) + cubeZ * Math.cos(tilt);
+      return { scatter, barX: rx, barY: ry, cubeX, cubeY: tiltY, cubeZ: tiltZ };
+    });
     const projected = new Float32Array(count * 3);
     const edges = [];
     const grid = /* @__PURE__ */ new Map();
-    const cell = 0.15;
+    const cell = 0.08;
     points.forEach((p, i) => {
       const gx = Math.floor(p.x / cell), gy = Math.floor(p.y / cell), gz = Math.floor(p.z / cell);
       let connected = 0;
@@ -235,7 +257,7 @@ function SalesifyHero(input) {
         for (const j of neighbors) {
           const b = points[j];
           if (p.wordmark || b.wordmark || p.orange !== b.orange) continue;
-          if ((p.x - b.x) ** 2 + (p.y - b.y) ** 2 + (p.z - b.z) ** 2 < 0.021) {
+          if ((p.x - b.x) ** 2 + (p.y - b.y) ** 2 + (p.z - b.z) ** 2 < 4e-3) {
             edges.push([i, j]);
             connected++;
             if (connected >= 3) break;
@@ -250,10 +272,10 @@ function SalesifyHero(input) {
     let w = 1200, h = 800, visible = true;
     const pointer = { x: 0, y: 0 };
     const resize = () => {
-      const rect = viewport.getBoundingClientRect();
+      const rect = surface.getBoundingClientRect();
       w = rect.width;
       h = rect.height;
-      const dpr = Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.5);
+      const dpr = Math.min(devicePixelRatio || 1, 2);
       surface.width = Math.max(1, Math.round(w * dpr));
       surface.height = Math.max(1, Math.round(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -305,11 +327,10 @@ function SalesifyHero(input) {
       const above = mix(0.88, 1.21, depth);
       const below = mix(0.77, mix(1.17, 0.95, growth), depth);
       const chartLabelSpace = 24 * capability * (1 - growth);
-      const top = (mobile ? h * 0.15 + 48 : 80) + chartLabelSpace;
-      const bottom = (mobile ? h * 0.57 - 22 : h - 140) - chartLabelSpace;
-      const gutter = mobile ? w / 2 - 18 : w * 0.22 - 20;
-      const scale = Math.max(1, Math.min(gutter / halfWidth, (bottom - top) / (above + below), h * (mobile ? 0.245 : 0.4)));
-      const dotScale = Math.max(1, Math.min(1.85, scale / (mobile ? 120 : 172)));
+      const top = 8 + chartLabelSpace;
+      const bottom = h - 8 - chartLabelSpace;
+      const scale = Math.max(1, Math.min((w / 2 - 10) / halfWidth, (bottom - top) / (above + below)));
+      const dotScale = Math.max(0.72, Math.min(1.45, scale / (mobile ? 98 : 145)));
       const cx = w / 2;
       const cy = (top + bottom + (above - below) * scale) / 2;
       ctx.clearRect(0, 0, w, h);
@@ -345,29 +366,14 @@ function SalesifyHero(input) {
         ctx.restore();
       }
       points.forEach((b, i) => {
-        const a = i * 2.399963;
-        const random = Math.sin(i * 78.233 + 1.2) * 43758.5453;
-        const r = random - Math.floor(random);
-        const scatter = { x: Math.cos(a) * (0.65 + r * 0.6), y: Math.sin(a * 1.31) * 1.05, z: Math.sin(a) * 0.3 };
-        let x = mix(scatter.x, b.x, intro), y = mix(scatter.y, b.y, intro), z = mix(scatter.z, b.z, intro);
-        x = mix(x, scatter.x, dissolve);
-        y = mix(y, scatter.y, dissolve);
-        z = mix(z, scatter.z, dissolve);
-        const bar = i % 8;
-        const level = Math.floor(i / 8) % 83 / 82;
-        const barHeight = 0.28 + bar / 7 * 1.12;
-        const rx = -0.9 + bar / 7 * 1.8 + Math.sin(i * 4.3) * 0.04;
-        const ry = -0.65 + level * barHeight;
-        x = mix(x, rx, capability);
-        y = mix(y, ry, capability);
-        z = mix(z, 0, capability);
-        const face = i % 6, flip = Math.floor(i / 6) % 2, grid2 = Math.floor(i / 12) % 4 / 3 * 1.45 - 0.725, u = Math.floor(i / 48) % 125 / 124 * 1.45 - 0.725;
-        const fixed = face < 3 ? -0.725 : 0.725, plane = face % 3, aa = flip ? u : grid2, bb = flip ? grid2 : u;
-        const cubeX = plane === 0 ? fixed : aa, cubeY = plane === 1 ? fixed : plane === 0 ? aa : bb, cubeZ = plane === 2 ? fixed : bb;
-        const tilt = -0.32, tiltY = cubeY * Math.cos(tilt) - cubeZ * Math.sin(tilt), tiltZ = cubeY * Math.sin(tilt) + cubeZ * Math.cos(tilt);
-        x = mix(x, cubeX, growth);
-        y = mix(y, tiltY, growth);
-        z = mix(z, tiltZ, growth);
+        const f = formations[i];
+        const logoWeight = intro * (1 - dissolve);
+        let x = mix(f.scatter.x, b.x, logoWeight);
+        let y = mix(f.scatter.y, b.y, logoWeight);
+        let z = mix(f.scatter.z, b.z, logoWeight);
+        x = mix(mix(x, f.barX, capability), f.cubeX, growth);
+        y = mix(mix(y, f.barY, capability), f.cubeY, growth);
+        z = mix(mix(z, 0, capability), f.cubeZ, growth);
         const zz = z * c - x * s, xx = x * c + z * s;
         const perspective = 3.5 / (3.5 - zz);
         projected[i * 3] = cx + xx * scale * perspective + pointer.x * 8;
@@ -399,14 +405,14 @@ function SalesifyHero(input) {
         node.style.transform = `translateY(${(1 - active) * 18}px)`;
         node.style.visibility = active < 0.01 ? "hidden" : "visible";
       });
-      if (!reduced && !paused && !isCanvas) frame = requestAnimationFrame(draw);
+      if (!reduced && !paused && !isCanvas && (!staticLayout || intro < 1)) frame = requestAnimationFrame(draw);
     }
     const onScroll = () => {
       measure();
       if (!frame) frame = requestAnimationFrame(draw);
     };
-    observer.observe(viewport);
-    intersection.observe(el);
+    observer.observe(surface);
+    intersection.observe(viewport);
     resize();
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -423,19 +429,76 @@ function SalesifyHero(input) {
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [mobile, reduced, paused, props.accent, props.density, isCanvas, staticLayout]);
-  const heading = { fontSize: mobile ? 30 : "clamp(30px,3.2vw,46px)", lineHeight: 1.08, letterSpacing: "-.04em", fontWeight: 700, margin: 0, color: "#1B1B1B" };
-  const copy = { fontSize: mobile ? 16 : 17, lineHeight: 1.65, color: "#575D66", margin: "20px 0 0" };
-  const flank = (right) => ({ position: "absolute", top: mobile ? right ? "57%" : "7%" : "27%", left: mobile ? 24 : right ? "72%" : "4%", right: mobile ? 24 : void 0, width: mobile ? void 0 : "24%", maxWidth: mobile ? 500 : 350, textAlign: mobile ? "center" : right ? "left" : "right", pointerEvents: "auto" });
-  const stage = { position: "absolute", inset: 0, pointerEvents: "none" };
-  const button = { display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 48, padding: "12px 20px", borderRadius: 12, fontSize: 14, lineHeight: 1.4, fontWeight: 600, textDecoration: "none", outlineOffset: 5 };
-  const split = props.headline.split(" Into "), leftTitle = split[0], rightTitle = split.length > 1 ? `Into ${split.slice(1).join(" Into ")}` : "Into Growth";
-  return /* @__PURE__ */ React.createElement("section", { ref: root, "aria-label": "SalesifyMe sales capability intelligence", style: { ...props.style, width: "100%", height: staticLayout ? mobile ? 1080 : 860 : `${props.screens * 100}vh`, position: "relative", overflow: "visible", background: props.background, fontFamily: props.font?.fontFamily || '"Public Sans",sans-serif', color: "#1B1B1B" } }, /* @__PURE__ */ React.createElement("div", { ref: panel, style: { position: staticLayout ? "relative" : "sticky", top: 0, width: "100%", height: staticLayout ? "100%" : "calc(100vh - 80px)", minHeight: mobile ? 980 : 600, overflow: "hidden", background: props.background } }, /* @__PURE__ */ React.createElement(KineticGridBackground, { paused, staticScene: reduced || isCanvas }), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", style: { position: "absolute", inset: 0, background: "radial-gradient(ellipse at center,rgba(247,247,247,.7) 0%,rgba(247,247,247,.1) 48%,rgba(247,247,247,.75) 100%)", pointerEvents: "none" } }), /* @__PURE__ */ React.createElement("canvas", { ref: canvas, "aria-hidden": "true", style: { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" } }), /* @__PURE__ */ React.createElement("div", { ref: (node) => {
-    stageNodes.current[0] = node;
-  }, style: { ...stage, opacity: 1 } }, /* @__PURE__ */ React.createElement("h1", { style: { ...heading, margin: 0 } }, /* @__PURE__ */ React.createElement("span", { style: flank(false) }, leftTitle), /* @__PURE__ */ React.createElement("span", { style: { ...flank(true), color: props.accent } }, rightTitle)), /* @__PURE__ */ React.createElement("div", { style: { ...flank(false), top: mobile ? "15%" : "48%" } }, /* @__PURE__ */ React.createElement("p", { style: { ...copy, margin: 0 } }, props.subheading)), /* @__PURE__ */ React.createElement("div", { style: { ...flank(true), top: mobile ? "64%" : "48%" } }, /* @__PURE__ */ React.createElement("p", { style: { ...copy, margin: 0 } }, props.description))), !reduced && /* @__PURE__ */ React.createElement("div", { ref: (node) => {
-    stageNodes.current[1] = node;
-  }, style: { ...stage, opacity: 0, visibility: "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: flank(false) }, /* @__PURE__ */ React.createElement("h2", { style: heading }, "Sales Performance", /* @__PURE__ */ React.createElement("br", null), "Is Visible."), /* @__PURE__ */ React.createElement("p", { style: copy }, "17-competency scientific assessment.")), /* @__PURE__ */ React.createElement("div", { style: flank(true) }, /* @__PURE__ */ React.createElement("h2", { style: { ...heading, color: props.accent } }, "Make Capability", /* @__PURE__ */ React.createElement("br", null), "Visible Too."), /* @__PURE__ */ React.createElement("p", { style: copy }, "Benchmarked against India\u2019s Top 10% performers."))), !reduced && /* @__PURE__ */ React.createElement("div", { ref: (node) => {
-    stageNodes.current[2] = node;
-  }, style: { ...stage, opacity: 0, visibility: "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: flank(false) }, /* @__PURE__ */ React.createElement("h2", { style: heading }, "From Assessment"), /* @__PURE__ */ React.createElement("p", { style: copy }, "Every module working in concert.")), /* @__PURE__ */ React.createElement("div", { style: flank(true) }, /* @__PURE__ */ React.createElement("h2", { style: { ...heading, color: props.accent } }, "To Action."), /* @__PURE__ */ React.createElement("p", { style: copy }, "SPI \xB7 Sales Arena \xB7 SCI", /* @__PURE__ */ React.createElement("br", null), "Pathfinder \xB7 Tracer Bullet"))), /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", left: mobile ? 24 : "50%", right: mobile ? 24 : void 0, transform: mobile ? void 0 : "translateX(-50%)", bottom: mobile ? 104 : 76, display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap", width: mobile ? void 0 : "max-content", maxWidth: mobile ? void 0 : "90%", zIndex: 2 } }, /* @__PURE__ */ React.createElement("a", { href: props.primaryUrl, style: { ...button, background: props.accent, color: "#FFFFFF" } }, props.primaryLabel), /* @__PURE__ */ React.createElement("a", { href: props.secondaryUrl, target: "_blank", rel: "noopener noreferrer", style: { ...button, background: "#FFFFFF", border: "1px solid #D2D2D2", color: "#1B1B1B" } }, props.secondaryLabel)), /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", left: 24, bottom: 24, maxWidth: mobile ? "calc(100% - 170px)" : void 0, color: "#686868", fontSize: 11 } }, "Scroll to explore your team\u2019s potential"), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": paused, onClick: () => setPaused((value) => !value), style: { position: "absolute", right: 22, bottom: 14, padding: "12px 14px", minHeight: 44, color: "#4C4C4C", border: "1px solid #D2D2D2", borderRadius: 8, background: "#FFFFFF", fontFamily: "inherit", fontSize: 12, cursor: "pointer", outlineOffset: 4 } }, paused ? "Resume motion" : "Pause motion")));
+  const split = props.headline.split(" Into ");
+  const chapters = [
+    [split[0], split.length > 1 ? "Into " + split.slice(1).join(" Into ") : "Into Growth", props.subheading, props.description],
+    ["Sales Performance Is Visible.", "Make Capability Visible Too.", "17-competency scientific assessment.", "Benchmarked against India\u2019s Top 10% performers."],
+    ["From Assessment", "To Action.", "Every module working in concert.", "SPI \xB7 Sales Arena \xB7 SCI \xB7 Pathfinder \xB7 Tracer Bullet"]
+  ];
+  return /* @__PURE__ */ React.createElement(
+    "section",
+    {
+      ref: root,
+      className: "sf-hero",
+      "data-static": staticLayout,
+      "data-stacked": mobile,
+      "aria-label": "SalesifyMe sales capability intelligence",
+      style: {
+        ...props.style,
+        width: "100%",
+        position: "relative",
+        height: staticLayout ? "auto" : `${props.screens * 100}vh`,
+        background: props.background,
+        fontFamily: props.font?.fontFamily || '"Public Sans", sans-serif',
+        "--hero-accent": props.accent
+      }
+    },
+    /* @__PURE__ */ React.createElement("style", null, `
+            .sf-hero .sf-panel {position:sticky;top:0;isolation:isolate;display:flex;flex-direction:column;justify-content:center;min-height:490px;height:calc(100svh - 96px);box-sizing:border-box;padding:clamp(32px,6svh,72px) clamp(24px,5vw,92px) 12px;color:#101f40}
+            .sf-hero[data-static=true] .sf-panel {position:relative}
+            .sf-hero .sf-grid-wash {position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(250,251,252,.82),transparent 36%,transparent 64%,rgba(250,251,252,.82))}
+            .sf-hero .sf-composition {position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);grid-template-rows:1fr;align-items:center;column-gap:clamp(18px,2.7vw,48px);width:100%;max-width:1440px;margin:auto auto 0}
+            .sf-hero .sf-particles {grid-column:2;grid-row:1;width:100%;height:clamp(230px,47svh,500px);display:block;pointer-events:none}
+            .sf-hero .sf-chapter {grid-area:1/1/-1/-1;display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;align-items:center;pointer-events:none}
+            .sf-hero .sf-left {grid-column:1;grid-row:1;justify-self:end;text-align:right}
+            .sf-hero .sf-right {grid-column:3;grid-row:1;text-align:left}
+            .sf-hero .sf-chapter h1,.sf-hero .sf-chapter h2,.sf-hero .sf-title {display:block;font-size:clamp(30px,3.4vw,60px);line-height:1.025;letter-spacing:-.04em;font-weight:700;margin:0;text-wrap:balance}
+            .sf-hero .sf-title {color:var(--hero-accent)}
+            .sf-hero .sf-detail {font-size:clamp(16px,1.12vw,18px);line-height:1.55;color:#4e5a6d;margin:14px 0 0;max-width:31ch;text-wrap:pretty}
+            .sf-hero .sf-left .sf-detail {margin-left:auto}
+            .sf-hero .sf-actions {position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:clamp(16px,3.4svh,40px) auto auto}
+            .sf-hero .sf-action {display:inline-flex;justify-content:center;align-items:center;padding:12px 20px;min-height:46px;border-radius:12px;font-size:14px;font-weight:650;line-height:1.35;text-decoration:none;outline-offset:4px}
+            .sf-hero .sf-primary {background:var(--hero-accent);color:white}
+            .sf-hero .sf-secondary {background:white;border:1px solid #cdd2d9;color:#142341}
+            .sf-hero .sf-controls {position:relative;display:flex;justify-content:space-between;align-items:center;width:100%;max-width:1440px;margin:16px auto 0;gap:12px;font-size:12px;color:#515c70}
+            .sf-hero .sf-toggle {min-height:44px;background:transparent;border:0;padding:0 4px;color:inherit;font:inherit;cursor:pointer}
+            .sf-hero[data-stacked=true] .sf-panel {height:auto;min-height:calc(100svh - 96px);padding:22px 20px 8px}
+            .sf-hero[data-stacked=true] .sf-composition {grid-template-columns:minmax(0,1fr);grid-template-rows:auto clamp(148px,29svh,310px) auto;row-gap:10px}
+            .sf-hero[data-stacked=true] .sf-particles {grid-area:2/1;width:min(100%,480px);height:100%;justify-self:center}
+            .sf-hero[data-stacked=true] .sf-left,.sf-hero[data-stacked=true] .sf-right {grid-area:1/1;text-align:center;justify-self:center}
+            .sf-hero[data-stacked=true] .sf-right {grid-row:3}
+            .sf-hero[data-stacked=true] .sf-chapter h1,.sf-hero[data-stacked=true] .sf-chapter h2,.sf-hero[data-stacked=true] .sf-title {font-size:clamp(30px,6vw,44px)}
+            .sf-hero[data-stacked=true] .sf-detail {margin:7px auto 0;max-width:35ch;font-size:16px;line-height:1.45}
+            .sf-hero[data-stacked=true] .sf-actions {margin-top:20px}
+            @media(max-width:480px){.sf-hero .sf-actions {width:min(100%,330px)}.sf-hero .sf-action {width:100%}.sf-hero .sf-controls {font-size:11px}}
+        `),
+    /* @__PURE__ */ React.createElement("div", { ref: panel, className: "sf-panel" }, /* @__PURE__ */ React.createElement(KineticGridBackground, { paused, staticScene: reduced || isCanvas }), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "sf-grid-wash" }), /* @__PURE__ */ React.createElement("div", { className: "sf-composition" }, /* @__PURE__ */ React.createElement("canvas", { ref: canvas, className: "sf-particles", "aria-hidden": "true" }), chapters.slice(0, staticLayout ? 1 : 3).map(([left, right, summary, detail], index) => {
+      const Title = index === 0 ? "h1" : "h2";
+      return /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          key: index,
+          className: "sf-chapter",
+          ref: (node) => {
+            stageNodes.current[index] = node;
+          },
+          style: { opacity: index === 0 ? 1 : 0, visibility: index === 0 ? "visible" : "hidden" }
+        },
+        /* @__PURE__ */ React.createElement("div", { className: "sf-left" }, /* @__PURE__ */ React.createElement(Title, { "aria-label": left + " " + right }, left), /* @__PURE__ */ React.createElement("p", { className: "sf-detail" }, summary)),
+        /* @__PURE__ */ React.createElement("div", { className: "sf-right" }, /* @__PURE__ */ React.createElement("span", { className: "sf-title", "aria-hidden": "true" }, right), /* @__PURE__ */ React.createElement("p", { className: "sf-detail" }, detail))
+      );
+    })), /* @__PURE__ */ React.createElement("div", { className: "sf-actions" }, /* @__PURE__ */ React.createElement("a", { className: "sf-action sf-primary", href: props.primaryUrl }, props.primaryLabel), /* @__PURE__ */ React.createElement("a", { className: "sf-action sf-secondary", href: props.secondaryUrl, target: "_blank", rel: "noopener noreferrer" }, props.secondaryLabel)), /* @__PURE__ */ React.createElement("div", { className: "sf-controls" }, /* @__PURE__ */ React.createElement("span", null, "Scroll to explore your team\u2019s potential"), /* @__PURE__ */ React.createElement("button", { className: "sf-toggle", type: "button", "aria-pressed": paused, onClick: () => setPaused((value) => !value) }, paused ? "Resume motion" : "Pause motion")))
+  );
 }
 SalesifyHero.defaultProps = defaults;
 addPropertyControls(SalesifyHero, {
@@ -1092,7 +1155,7 @@ function OriginalSection({ sectionKey = "problem", initialPersona = 0, initialVi
     const old = tabs.indexOf(button), index = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (old + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
     chooseTab(tabs[index], true);
   };
-  return /* @__PURE__ */ React2.createElement("div", { ref: root, className: "original-section font-sans antialiased", "data-theme": "light", "data-role-motion": sectionKey === "personas" && animate && !isCanvas ? "" : void 0, onClick: click, onKeyDown: keydown, style: { ...style, width: "100%", height: "auto", position: style?.position || "relative", overflow: "visible", fontFamily: '"Public Sans",sans-serif', fontSize: 16, lineHeight: 1.5, color: "#1B1B1B", background: sectionKey === "header" ? "transparent" : "#F7F7F7", isolation: "isolate" } }, /* @__PURE__ */ React2.createElement("link", { rel: "stylesheet", href: fontUrl }), /* @__PURE__ */ React2.createElement("style", null, SOURCE_CSS, String.raw`.original-section #platform-views .lg\:col-span-3{min-width:0;max-width:100%}.original-section #platform-views .lg\:col-span-3>div{max-width:100%}`), sectionKey === "personas" && /* @__PURE__ */ React2.createElement("style", null, '#personas {\n    --role-ink: #142645;\n    --role-muted: #525c68;\n    --role-rule: #dcdedb;\n    --role-orange: #a83e00;\n    --role-paper: #f7f5ef;\n    container: salesify-roles / inline-size;\n    padding: clamp(64px, 7vw, 104px) 0;\n    color: var(--role-ink);\n    background: #faf9f6;\n}\n#personas .role-shell { width: min(1280px, calc(100% - clamp(32px, 7%, 100px))); margin: 0 auto; }\n#personas :where(h2, h3, h4, p, figure, ul) { margin: 0; }\n#personas ul { padding: 0; list-style: none; }\n#personas svg { flex: none; width: 17px; height: 17px; }\n#personas .role-heading {\n    display: grid;\n    grid-template: "category intro" auto "title intro" auto / minmax(0, 1.3fr) minmax(0, .85fr);\n    align-items: end;\n    gap: 9px clamp(28px, 6cqw, 90px);\n    margin-bottom: clamp(28px, 4cqw, 48px);\n}\n#personas .role-heading > div, #personas .role-type, #personas h4 {\n    font-size: 11px; line-height: 1.45; font-weight: 700; letter-spacing: .095em; text-transform: uppercase;\n}\n#personas .role-heading > div { grid-area: category; color: var(--role-orange); }\n#personas .role-heading h2 {\n    grid-area: title; font-size: clamp(35px, 4.4cqw, 58px); line-height: 1.05;\n    font-weight: 650; letter-spacing: -.04em; text-wrap: balance;\n}\n#personas .role-heading p { grid-area: intro; max-width: 44ch; color: var(--role-muted); font-size: 17px; line-height: 1.55; }\n#personas [role="tablist"] {\n    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;\n    margin-bottom: 18px; border-bottom: 1px solid var(--role-rule);\n}\n#personas [role="tab"] {\n    position: relative; display: flex; align-items: center; justify-content: center; gap: 9px;\n    min-width: 0; min-height: 54px; padding: 10px 12px; border: 0; border-radius: 8px 8px 0 0;\n    background: transparent; color: var(--role-muted); font: inherit; font-size: 15px;\n    line-height: 1.3; font-weight: 550; cursor: pointer;\n    transition: background-color .18s ease, color .18s ease;\n}\n#personas [role="tab"]:hover { color: var(--role-ink); background: #efeee8; }\n#personas [role="tab"][aria-selected="true"] { background: #f7eade; color: #803300; }\n#personas [role="tab"][aria-selected="true"]::after {\n    content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: #c64a00;\n}\n#personas :is([role="tab"], [role="tabpanel"]):focus-visible { outline: 2px solid #17478a; outline-offset: 2px; z-index: 1; }\n#personas [role="tabpanel"][hidden] { display: none; }\n#personas .role-sheet {\n    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, .9fr);\n    grid-template-areas: "overview measures" "capabilities results";\n    border: 1px solid var(--role-rule); border-radius: 20px; overflow: clip; background: #fff;\n}\n#personas .role-overview {\n    grid-area: overview; display: grid;\n    grid-template: "photo identity" auto "photo challenges" 1fr / minmax(0, .92fr) minmax(0, 1.08fr);\n    background: var(--role-paper);\n}\n#personas .role-photo { grid-area: photo; position: relative; min-height: 310px; overflow: hidden; }\n#personas .role-photo img { display: block; object-fit: cover; object-position: 50% 46%; }\n#personas .role-identity { grid-area: identity; display: flex; flex-direction: column; align-items: start; padding: clamp(22px, 2.5cqw, 36px) clamp(20px, 2.4cqw, 34px) 0; }\n#personas .role-type { order: -1; display: flex; align-items: center; gap: 7px; margin-bottom: 13px; color: var(--role-orange); }\n#personas .role-type svg { width: 15px; height: 15px; }\n#personas .role-identity h3 { font-size: clamp(27px, 3cqw, 42px); line-height: 1.06; font-weight: 650; letter-spacing: -.035em; text-wrap: balance; }\n#personas .role-identity p { margin-top: 12px; color: var(--role-muted); font-size: 16px; line-height: 1.55; }\n#personas .role-challenges { grid-area: challenges; padding: 24px clamp(20px, 2.4cqw, 34px) 26px; }\n#personas h4 { display: flex; align-items: center; gap: 7px; color: #454f5e; }\n#personas h4 svg { width: 14px; height: 14px; color: var(--role-orange); }\n#personas .role-challenges ul { display: grid; gap: 7px; margin-top: 11px; }\n#personas .role-challenges li, #personas .role-benefits li { display: flex; align-items: baseline; gap: 10px; line-height: 1.45; }\n#personas .role-challenges li { font-size: 14px; }\n#personas .role-challenges li > div { flex: none; width: 5px; height: 5px; border-radius: 50%; background: #ad572a; transform: translateY(-2px); }\n#personas .role-capabilities, #personas .role-results, #personas .role-measures { min-width: 0; padding: clamp(22px, 2.7cqw, 38px); }\n#personas .role-capabilities { grid-area: capabilities; border-top: 1px solid var(--role-rule); }\n#personas .role-capabilities h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }\n#personas .role-capabilities h3 > div:first-child { display: flex; align-items: center; gap: 9px; font-size: clamp(21px, 2cqw, 28px); font-weight: 650; line-height: 1.2; letter-spacing: -.025em; }\n#personas .role-capabilities h3 svg { color: var(--role-orange); }\n#personas .role-capabilities h3 > div:last-child { font-size: 12px; line-height: 1.45; font-weight: 600; color: #795034; }\n#personas .role-benefits { margin-top: 24px; }\n#personas .role-benefits ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(18px, 2.6cqw, 38px); margin-top: 8px; }\n#personas .role-benefits li { padding: 10px 0; border-top: 1px solid #e7e8e5; font-size: 15px; }\n#personas .role-benefits li > div { align-self: flex-start; padding-top: 3px; }\n#personas .role-benefits svg { color: #227354; width: 15px; height: 15px; }\n#personas .role-measures, #personas .role-results { border-left: 1px solid var(--role-rule); }\n#personas .role-measures { grid-area: measures; display: grid; align-content: center; gap: 20px; background: #fffdfa; }\n#personas .role-kpi > div { display: flex; flex-direction: column-reverse; align-items: flex-start; margin-top: 8px; }\n#personas .role-kpi > div > span { color: var(--role-ink); font-size: clamp(42px, 4.5cqw, 62px); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.04em; line-height: 1.07; }\n#personas .role-kpi > div > div, #personas .role-gap > div > div:first-child { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--role-muted); }\n#personas .role-kpi svg, #personas .role-gap svg { width: 15px; height: 15px; }\n#personas .role-gap { padding-top: 16px; border-top: 1px solid var(--role-rule); }\n#personas .role-gap > div > div:first-child { justify-content: space-between; }\n#personas .role-gap > div > div:last-child { display: flex; align-items: flex-end; gap: 8px; height: 54px; margin-top: 9px; padding: 0 3px; border-bottom: 1px solid #9ba39f; }\n#personas .role-gap [style*="height"] { flex: 1; border-radius: 3px 3px 0 0; }\n#personas .role-gap [class~="bg-warning-surface"]:not(:hover) { background: #e7be77; }\n#personas .role-gap [class~="bg-success-surface"]:not(:hover) { background: #8fbea7; }\n#personas .role-results { grid-area: results; border-top: 1px solid var(--role-rule); background: #fbfbf8; }\n#personas .role-outcomes > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 11px; }\n#personas .role-outcomes p:first-child { color: #173d45; font-size: clamp(25px, 2.5cqw, 34px); line-height: 1.15; font-weight: 600; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }\n#personas .role-outcomes p:last-child { margin-top: 4px; font-size: 13px; line-height: 1.43; color: var(--role-muted); }\n#personas .role-voice { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--role-rule); }\n#personas .role-voice > div > p { margin-top: 10px; font-size: 16px; line-height: 1.5; font-style: italic; }\n#personas .role-voice > div > div p { margin-top: 9px; font-size: 12px; line-height: 1.5; color: var(--role-muted); font-weight: 600; }\n@container salesify-roles (max-width: 980px) {\n    #personas .role-sheet { grid-template-columns: minmax(0, 1fr); grid-template-areas: "overview" "measures" "capabilities" "results"; }\n    #personas .role-photo { min-height: 260px; }\n    #personas .role-measures, #personas .role-results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; align-items: start; border-left: 0; border-top: 1px solid var(--role-rule); }\n    #personas .role-gap, #personas .role-voice { padding: 0; border: 0; margin: 0; }\n}\n@container salesify-roles (max-width: 680px) {\n    #personas .role-heading { grid-template: "category" auto "title" auto "intro" auto / 1fr; gap: 8px; }\n    #personas .role-heading p { margin-top: 5px; font-size: 16px; }\n    #personas [role="tablist"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 5px; border: 0; }\n    #personas [role="tab"] { min-height: 48px; padding: 9px 8px; font-size: 14px; text-align: left; justify-content: flex-start; gap: 6px; border-bottom: 1px solid var(--role-rule); }\n    #personas .role-sheet { border-radius: 15px; }\n    #personas .role-overview { grid-template: "identity" auto "photo" auto "challenges" auto / minmax(0, 1fr); }\n    #personas .role-photo { min-height: 0; aspect-ratio: 1.85; }\n    #personas .role-identity { padding: 23px 20px; }\n    #personas .role-type { margin-bottom: 9px; }\n    #personas .role-challenges, #personas .role-capabilities, #personas .role-measures, #personas .role-results { padding: 20px; }\n    #personas .role-benefits ul { grid-template-columns: minmax(0, 1fr); }\n    #personas .role-results { grid-template-columns: minmax(0, 1fr); gap: 20px; }\n    #personas .role-voice { padding-top: 16px; border-top: 1px solid var(--role-rule); }\n}\n@container salesify-roles (max-width: 440px) {\n    #personas .role-measures { gap: 16px; }\n    #personas .role-kpi > div > span { font-size: 36px; }\n    #personas .role-gap > div > div:first-child svg { display: none; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    [data-role-motion] #personas .role-sheet { animation: salesify-role-enter .28s ease-out; }\n    @keyframes salesify-role-enter { from { opacity: .82; transform: translateY(4px); } to { opacity: 1; transform: none; } }\n}\n@media (prefers-reduced-motion: reduce) {\n    #personas [role="tab"], #personas .role-gap [style*="height"] { transition: none; }\n}\n'), /* @__PURE__ */ React2.createElement("div", { dangerouslySetInnerHTML: { __html: markup } }), sectionKey === "header" && menu && menu !== "mobile" && /* @__PURE__ */ React2.createElement("div", { style: { position: "absolute", top: 80, left: "50%", transform: "translateX(-50%)", width: menu === "products" ? "min(1000px, calc(100vw - 32px))" : 260, zIndex: 55 }, dangerouslySetInnerHTML: { __html: DATA.menus[menu === "products" ? 0 : 1] } }), sectionKey === "header" && menu === "mobile" && /* @__PURE__ */ React2.createElement("div", { dangerouslySetInnerHTML: { __html: DATA.sections["mobile-drawer"] } }));
+  return /* @__PURE__ */ React2.createElement("div", { ref: root, className: "original-section font-sans antialiased", "data-theme": "light", "data-role-motion": sectionKey === "personas" && animate && !isCanvas ? "" : void 0, onClick: click, onKeyDown: keydown, style: { ...style, width: "100%", height: "auto", position: style?.position || "relative", overflow: "visible", fontFamily: '"Public Sans",sans-serif', fontSize: 16, lineHeight: 1.5, color: "#1B1B1B", background: sectionKey === "header" ? "transparent" : "#F7F7F7", isolation: "isolate" } }, /* @__PURE__ */ React2.createElement("link", { rel: "stylesheet", href: fontUrl }), sectionKey === "hero-product" && /* @__PURE__ */ React2.createElement("style", null, `@media (min-width:768px) and (max-width:1280px){.original-section section :is([class~="md:-right-20"], [class~="md:-right-24"]){right:0}.original-section section :is([class~="md:-left-20"], [class~="md:-left-24"]){left:0}}`), /* @__PURE__ */ React2.createElement("style", null, SOURCE_CSS, String.raw`.original-section #platform-views .lg\:col-span-3{min-width:0;max-width:100%}.original-section #platform-views .lg\:col-span-3>div{max-width:100%}`), sectionKey === "personas" && /* @__PURE__ */ React2.createElement("style", null, '#personas {\n    --role-ink: #142645;\n    --role-muted: #525c68;\n    --role-rule: #dcdedb;\n    --role-orange: #a83e00;\n    --role-paper: #f7f5ef;\n    container: salesify-roles / inline-size;\n    padding: clamp(64px, 7vw, 104px) 0;\n    color: var(--role-ink);\n    background: #faf9f6;\n}\n#personas .role-shell { width: min(1280px, calc(100% - clamp(32px, 7%, 100px))); margin: 0 auto; }\n#personas :where(h2, h3, h4, p, figure, ul) { margin: 0; }\n#personas ul { padding: 0; list-style: none; }\n#personas svg { flex: none; width: 17px; height: 17px; }\n#personas .role-heading {\n    display: grid;\n    grid-template: "category intro" auto "title intro" auto / minmax(0, 1.3fr) minmax(0, .85fr);\n    align-items: end;\n    gap: 9px clamp(28px, 6cqw, 90px);\n    margin-bottom: clamp(28px, 4cqw, 48px);\n}\n#personas .role-heading > div, #personas .role-type, #personas h4 {\n    font-size: 11px; line-height: 1.45; font-weight: 700; letter-spacing: .095em; text-transform: uppercase;\n}\n#personas .role-heading > div { grid-area: category; color: var(--role-orange); }\n#personas .role-heading h2 {\n    grid-area: title; font-size: clamp(35px, 4.4cqw, 58px); line-height: 1.05;\n    font-weight: 650; letter-spacing: -.04em; text-wrap: balance;\n}\n#personas .role-heading p { grid-area: intro; max-width: 44ch; color: var(--role-muted); font-size: 17px; line-height: 1.55; }\n#personas [role="tablist"] {\n    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;\n    margin-bottom: 18px; border-bottom: 1px solid var(--role-rule);\n}\n#personas [role="tab"] {\n    position: relative; display: flex; align-items: center; justify-content: center; gap: 9px;\n    min-width: 0; min-height: 54px; padding: 10px 12px; border: 0; border-radius: 8px 8px 0 0;\n    background: transparent; color: var(--role-muted); font: inherit; font-size: 15px;\n    line-height: 1.3; font-weight: 550; cursor: pointer;\n    transition: background-color .18s ease, color .18s ease;\n}\n#personas [role="tab"]:hover { color: var(--role-ink); background: #efeee8; }\n#personas [role="tab"][aria-selected="true"] { background: #f7eade; color: #803300; }\n#personas [role="tab"][aria-selected="true"]::after {\n    content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: #c64a00;\n}\n#personas :is([role="tab"], [role="tabpanel"]):focus-visible { outline: 2px solid #17478a; outline-offset: 2px; z-index: 1; }\n#personas [role="tabpanel"][hidden] { display: none; }\n#personas .role-sheet {\n    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, .9fr);\n    grid-template-areas: "overview measures" "capabilities results";\n    border: 1px solid var(--role-rule); border-radius: 20px; overflow: clip; background: #fff;\n}\n#personas .role-overview {\n    grid-area: overview; display: grid;\n    grid-template: "photo identity" auto "photo challenges" 1fr / minmax(0, .92fr) minmax(0, 1.08fr);\n    background: var(--role-paper);\n}\n#personas .role-photo { grid-area: photo; position: relative; min-height: 310px; overflow: hidden; }\n#personas .role-photo img { display: block; object-fit: cover; object-position: 50% 46%; }\n#personas .role-identity { grid-area: identity; display: flex; flex-direction: column; align-items: start; padding: clamp(22px, 2.5cqw, 36px) clamp(20px, 2.4cqw, 34px) 0; }\n#personas .role-type { order: -1; display: flex; align-items: center; gap: 7px; margin-bottom: 13px; color: var(--role-orange); }\n#personas .role-type svg { width: 15px; height: 15px; }\n#personas .role-identity h3 { font-size: clamp(27px, 3cqw, 42px); line-height: 1.06; font-weight: 650; letter-spacing: -.035em; text-wrap: balance; }\n#personas .role-identity p { margin-top: 12px; color: var(--role-muted); font-size: 16px; line-height: 1.55; }\n#personas .role-challenges { grid-area: challenges; padding: 24px clamp(20px, 2.4cqw, 34px) 26px; }\n#personas h4 { display: flex; align-items: center; gap: 7px; color: #454f5e; }\n#personas h4 svg { width: 14px; height: 14px; color: var(--role-orange); }\n#personas .role-challenges ul { display: grid; gap: 7px; margin-top: 11px; }\n#personas .role-challenges li, #personas .role-benefits li { display: flex; align-items: baseline; gap: 10px; line-height: 1.45; }\n#personas .role-challenges li { font-size: 14px; }\n#personas .role-challenges li > div { flex: none; width: 5px; height: 5px; border-radius: 50%; background: #ad572a; transform: translateY(-2px); }\n#personas .role-capabilities, #personas .role-results, #personas .role-measures { min-width: 0; padding: clamp(22px, 2.7cqw, 38px); }\n#personas .role-capabilities { grid-area: capabilities; border-top: 1px solid var(--role-rule); }\n#personas .role-capabilities h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }\n#personas .role-capabilities h3 > div:first-child { display: flex; align-items: center; gap: 9px; font-size: clamp(21px, 2cqw, 28px); font-weight: 650; line-height: 1.2; letter-spacing: -.025em; }\n#personas .role-capabilities h3 svg { color: var(--role-orange); }\n#personas .role-capabilities h3 > div:last-child { font-size: 12px; line-height: 1.45; font-weight: 600; color: #795034; }\n#personas .role-benefits { margin-top: 24px; }\n#personas .role-benefits ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(18px, 2.6cqw, 38px); margin-top: 8px; }\n#personas .role-benefits li { padding: 10px 0; border-top: 1px solid #e7e8e5; font-size: 15px; }\n#personas .role-benefits li > div { align-self: flex-start; padding-top: 3px; }\n#personas .role-benefits svg { color: #227354; width: 15px; height: 15px; }\n#personas .role-measures, #personas .role-results { border-left: 1px solid var(--role-rule); }\n#personas .role-measures { grid-area: measures; display: grid; align-content: center; gap: 20px; background: #fffdfa; }\n#personas .role-kpi > div { display: flex; flex-direction: column-reverse; align-items: flex-start; margin-top: 8px; }\n#personas .role-kpi > div > span { color: var(--role-ink); font-size: clamp(42px, 4.5cqw, 62px); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.04em; line-height: 1.07; }\n#personas .role-kpi > div > div, #personas .role-gap > div > div:first-child { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--role-muted); }\n#personas .role-kpi svg, #personas .role-gap svg { width: 15px; height: 15px; }\n#personas .role-gap { padding-top: 16px; border-top: 1px solid var(--role-rule); }\n#personas .role-gap > div > div:first-child { justify-content: space-between; }\n#personas .role-gap > div > div:last-child { display: flex; align-items: flex-end; gap: 8px; height: 54px; margin-top: 9px; padding: 0 3px; border-bottom: 1px solid #9ba39f; }\n#personas .role-gap [style*="height"] { flex: 1; border-radius: 3px 3px 0 0; }\n#personas .role-gap [class~="bg-warning-surface"]:not(:hover) { background: #e7be77; }\n#personas .role-gap [class~="bg-success-surface"]:not(:hover) { background: #8fbea7; }\n#personas .role-results { grid-area: results; border-top: 1px solid var(--role-rule); background: #fbfbf8; }\n#personas .role-outcomes > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 11px; }\n#personas .role-outcomes p:first-child { color: #173d45; font-size: clamp(25px, 2.5cqw, 34px); line-height: 1.15; font-weight: 600; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }\n#personas .role-outcomes p:last-child { margin-top: 4px; font-size: 13px; line-height: 1.43; color: var(--role-muted); }\n#personas .role-voice { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--role-rule); }\n#personas .role-voice > div > p { margin-top: 10px; font-size: 16px; line-height: 1.5; font-style: italic; }\n#personas .role-voice > div > div p { margin-top: 9px; font-size: 12px; line-height: 1.5; color: var(--role-muted); font-weight: 600; }\n@container salesify-roles (max-width: 980px) {\n    #personas .role-sheet { grid-template-columns: minmax(0, 1fr); grid-template-areas: "overview" "measures" "capabilities" "results"; }\n    #personas .role-photo { min-height: 260px; }\n    #personas .role-measures, #personas .role-results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; align-items: start; border-left: 0; border-top: 1px solid var(--role-rule); }\n    #personas .role-gap, #personas .role-voice { padding: 0; border: 0; margin: 0; }\n}\n@container salesify-roles (max-width: 680px) {\n    #personas .role-heading { grid-template: "category" auto "title" auto "intro" auto / 1fr; gap: 8px; }\n    #personas .role-heading p { margin-top: 5px; font-size: 16px; }\n    #personas [role="tablist"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 5px; border: 0; }\n    #personas [role="tab"] { min-height: 48px; padding: 9px 8px; font-size: 14px; text-align: left; justify-content: flex-start; gap: 6px; border-bottom: 1px solid var(--role-rule); }\n    #personas .role-sheet { border-radius: 15px; }\n    #personas .role-overview { grid-template: "identity" auto "photo" auto "challenges" auto / minmax(0, 1fr); }\n    #personas .role-photo { min-height: 0; aspect-ratio: 1.85; }\n    #personas .role-identity { padding: 23px 20px; }\n    #personas .role-type { margin-bottom: 9px; }\n    #personas .role-challenges, #personas .role-capabilities, #personas .role-measures, #personas .role-results { padding: 20px; }\n    #personas .role-benefits ul { grid-template-columns: minmax(0, 1fr); }\n    #personas .role-results { grid-template-columns: minmax(0, 1fr); gap: 20px; }\n    #personas .role-voice { padding-top: 16px; border-top: 1px solid var(--role-rule); }\n}\n@container salesify-roles (max-width: 440px) {\n    #personas .role-measures { gap: 16px; }\n    #personas .role-kpi > div > span { font-size: 36px; }\n    #personas .role-gap > div > div:first-child svg { display: none; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    [data-role-motion] #personas .role-sheet { animation: salesify-role-enter .28s ease-out; }\n    @keyframes salesify-role-enter { from { opacity: .82; transform: translateY(4px); } to { opacity: 1; transform: none; } }\n}\n@media (prefers-reduced-motion: reduce) {\n    #personas [role="tab"], #personas .role-gap [style*="height"] { transition: none; }\n}\n'), /* @__PURE__ */ React2.createElement("div", { dangerouslySetInnerHTML: { __html: markup } }), sectionKey === "header" && menu && menu !== "mobile" && /* @__PURE__ */ React2.createElement("div", { style: { position: "absolute", top: 80, left: "50%", transform: "translateX(-50%)", width: menu === "products" ? "min(1000px, calc(100vw - 32px))" : 260, zIndex: 55 }, dangerouslySetInnerHTML: { __html: DATA.menus[menu === "products" ? 0 : 1] } }), sectionKey === "header" && menu === "mobile" && /* @__PURE__ */ React2.createElement("div", { dangerouslySetInnerHTML: { __html: DATA.sections["mobile-drawer"] } }));
 }
 addPropertyControls(OriginalSection, {
   sectionKey: { type: ControlType.Enum, title: "Original Section", options: names, optionTitles: titles, defaultValue: "problem" },

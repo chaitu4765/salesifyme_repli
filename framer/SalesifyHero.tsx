@@ -80,11 +80,12 @@ function KineticGridBackground({paused,staticScene}:{paused:boolean;staticScene:
                 ctx.fillStyle=t>.15?`rgba(209,80,0,${mix(.1,.7,t)})`:"rgba(5,28,84,.09)";ctx.beginPath();ctx.arc(p.x,p.y,mix(1.1,2.6,t),0,Math.PI*2);ctx.fill()
             }
             for(const r of ripples){ctx.beginPath();ctx.arc(r.x,r.y,Math.max(0,r.radius),0,Math.PI*2);ctx.strokeStyle=`rgba(209,80,0,${r.opacity*.2})`;ctx.lineWidth=1.2;ctx.stroke()}
-            if(!paused&&!staticScene)frame=requestAnimationFrame(draw)
+            if(!paused&&!staticScene&&(ripples.length||Math.abs(mouse.x-target.x)+Math.abs(mouse.y-target.y)>.5))frame=requestAnimationFrame(draw)
         }
-        const move=(e:PointerEvent)=>{if(paused||staticScene||e.pointerType!=="mouse")return;const r=host.getBoundingClientRect();target.x=e.clientX-r.left;target.y=e.clientY-r.top}
-        const leave=()=>{target.x=-9999;target.y=-9999}
-        const click=(e:MouseEvent)=>{if(paused||staticScene||(e.target as HTMLElement).closest('a,button'))return;const r=host.getBoundingClientRect();ripples.push({x:e.clientX-r.left,y:e.clientY-r.top,radius:0,opacity:1,born:performance.now()})}
+        const wake=()=>{if(visible&&!frame)frame=requestAnimationFrame(draw)}
+        const move=(e:PointerEvent)=>{if(paused||staticScene||e.pointerType!=="mouse")return;const r=host.getBoundingClientRect();target.x=e.clientX-r.left;target.y=e.clientY-r.top;wake()}
+        const leave=()=>{mouse.x=target.x=-9999;mouse.y=target.y=-9999;wake()}
+        const click=(e:MouseEvent)=>{if(paused||staticScene||(e.target as HTMLElement).closest('a,button'))return;const r=host.getBoundingClientRect();ripples.push({x:e.clientX-r.left,y:e.clientY-r.top,radius:0,opacity:1,born:performance.now()});wake()}
         const observer=new ResizeObserver(resize);observer.observe(host)
         const intersection=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!frame)frame=requestAnimationFrame(draw)});intersection.observe(host)
         const visibility=()=>{if(!document.hidden&&visible&&!frame)frame=requestAnimationFrame(draw)}
@@ -135,11 +136,27 @@ export default function SalesifyHero(input: Partial<Props>) {
         if(staticLayout)stageNodes.current.forEach((node,index)=>{if(node){node.style.opacity=index===0?"1":"0";node.style.visibility=index===0?"visible":"hidden";node.style.transform="none"}})
         const count = Math.round(Math.min(mobile ? 2600 : 6000, Math.max(400, props.density)))
         const points = Array.from({ length: count }, (_, i) => logoPoint(i, count))
+        const formations = points.map((_, i) => {
+            const a = i * 2.399963
+            const random = Math.sin(i * 78.233 + 1.2) * 43758.5453
+            const r = random - Math.floor(random)
+            const scatter = { x: Math.cos(a) * (0.65 + r * .6), y: Math.sin(a * 1.31) * 1.05, z: Math.sin(a) * .3 }
+            const bar = i % 8
+            const level = Math.floor(i / 8) % 83 / 82
+            const barHeight = 0.28 + bar / 7 * 1.12
+            const rx = -0.9 + bar / 7 * 1.8 + Math.sin(i * 4.3) * 0.04
+            const ry = -0.65 + level * barHeight
+            const face=i%6,flip=Math.floor(i/6)%2,grid=(Math.floor(i/12)%4)/3*1.45-.725,u=(Math.floor(i/48)%125)/124*1.45-.725
+            const fixed=face<3?-.725:.725,plane=face%3,aa=flip?u:grid,bb=flip?grid:u
+            const cubeX=plane===0?fixed:aa,cubeY=plane===1?fixed:plane===0?aa:bb,cubeZ=plane===2?fixed:bb
+            const tilt=-.32,tiltY=cubeY*Math.cos(tilt)-cubeZ*Math.sin(tilt),tiltZ=cubeY*Math.sin(tilt)+cubeZ*Math.cos(tilt)
+            return { scatter, barX: rx, barY: ry, cubeX, cubeY: tiltY, cubeZ: tiltZ }
+        })
         const projected = new Float32Array(count * 3)
         const edges: [number, number][] = []
         // Bounded local connections, computed once rather than an all-pairs test every frame.
         const grid = new Map<string, number[]>()
-        const cell = 0.15
+        const cell = 0.08
         points.forEach((p, i) => {
             const gx = Math.floor(p.x / cell), gy = Math.floor(p.y / cell), gz = Math.floor(p.z / cell)
             let connected = 0
@@ -148,7 +165,7 @@ export default function SalesifyHero(input: Partial<Props>) {
                 for (const j of neighbors) {
                     const b = points[j]
                     if (p.wordmark || b.wordmark || p.orange !== b.orange) continue
-                    if ((p.x - b.x) ** 2 + (p.y - b.y) ** 2 + (p.z - b.z) ** 2 < 0.021) {
+                    if ((p.x - b.x) ** 2 + (p.y - b.y) ** 2 + (p.z - b.z) ** 2 < 0.004) {
                         edges.push([i, j]); connected++; if (connected >= 3) break
                     }
                 }
@@ -161,9 +178,9 @@ export default function SalesifyHero(input: Partial<Props>) {
         let w = 1200, h = 800, visible = true
         const pointer = { x: 0, y: 0 }
         const resize = () => {
-            const rect = viewport.getBoundingClientRect()
+            const rect = surface.getBoundingClientRect()
             w = rect.width; h = rect.height
-            const dpr = Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.5)
+            const dpr = Math.min(devicePixelRatio || 1, 2)
             surface.width = Math.max(1, Math.round(w * dpr)); surface.height = Math.max(1, Math.round(h * dpr))
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
             if (!frame) frame = requestAnimationFrame(draw)
@@ -214,11 +231,10 @@ export default function SalesifyHero(input: Partial<Props>) {
             const above = mix(.88, 1.21, depth)
             const below = mix(.77, mix(1.17, .95, growth), depth)
             const chartLabelSpace = 24 * capability * (1 - growth)
-            const top = (mobile ? h * .15 + 48 : 80) + chartLabelSpace
-            const bottom = (mobile ? h * .57 - 22 : h - 140) - chartLabelSpace
-            const gutter = mobile ? w / 2 - 18 : w * .22 - 20
-            const scale = Math.max(1, Math.min(gutter / halfWidth, (bottom - top) / (above + below), h * (mobile ? .245 : .40)))
-            const dotScale = Math.max(1, Math.min(1.85, scale / (mobile ? 120 : 172)))
+            const top = 8 + chartLabelSpace
+            const bottom = h - 8 - chartLabelSpace
+            const scale = Math.max(1, Math.min((w / 2 - 10) / halfWidth, (bottom - top) / (above + below)))
+            const dotScale = Math.max(.72, Math.min(1.45, scale / (mobile ? 98 : 145)))
             const cx = w / 2
             const cy = (top + bottom + (above - below) * scale) / 2
             ctx.clearRect(0, 0, w, h)
@@ -237,23 +253,14 @@ export default function SalesifyHero(input: Partial<Props>) {
                 ctx.restore()
             }
             points.forEach((b, i) => {
-                const a = i * 2.399963
-                const random = Math.sin(i * 78.233 + 1.2) * 43758.5453
-                const r = random - Math.floor(random)
-                const scatter = { x: Math.cos(a) * (0.65 + r * .6), y: Math.sin(a * 1.31) * 1.05, z: Math.sin(a) * .3 }
-                let x = mix(scatter.x, b.x, intro), y = mix(scatter.y, b.y, intro), z = mix(scatter.z, b.z, intro)
-                x = mix(x, scatter.x, dissolve); y = mix(y, scatter.y, dissolve); z = mix(z, scatter.z, dissolve)
-                const bar = i % 8
-                const level = Math.floor(i / 8) % 83 / 82
-                const barHeight = 0.28 + bar / 7 * 1.12
-                const rx = -0.9 + bar / 7 * 1.8 + Math.sin(i * 4.3) * 0.04
-                const ry = -0.65 + level * barHeight
-                x = mix(x, rx, capability); y = mix(y, ry, capability); z = mix(z, 0, capability)
-                const face=i%6,flip=Math.floor(i/6)%2,grid=(Math.floor(i/12)%4)/3*1.45-.725,u=(Math.floor(i/48)%125)/124*1.45-.725
-                const fixed=face<3?-.725:.725,plane=face%3,aa=flip?u:grid,bb=flip?grid:u
-                const cubeX=plane===0?fixed:aa,cubeY=plane===1?fixed:plane===0?aa:bb,cubeZ=plane===2?fixed:bb
-                const tilt=-.32,tiltY=cubeY*Math.cos(tilt)-cubeZ*Math.sin(tilt),tiltZ=cubeY*Math.sin(tilt)+cubeZ*Math.cos(tilt)
-                x=mix(x,cubeX,growth);y=mix(y,tiltY,growth);z=mix(z,tiltZ,growth)
+                const f = formations[i]
+                const logoWeight = intro * (1 - dissolve)
+                let x = mix(f.scatter.x, b.x, logoWeight)
+                let y = mix(f.scatter.y, b.y, logoWeight)
+                let z = mix(f.scatter.z, b.z, logoWeight)
+                x = mix(mix(x, f.barX, capability), f.cubeX, growth)
+                y = mix(mix(y, f.barY, capability), f.cubeY, growth)
+                z = mix(mix(z, 0, capability), f.cubeZ, growth)
                 const zz = z * c - x * s, xx = x * c + z * s
                 const perspective = 3.5 / (3.5 - zz)
                 projected[i * 3] = cx + xx * scale * perspective + pointer.x * 8
@@ -282,10 +289,10 @@ export default function SalesifyHero(input: Partial<Props>) {
                 node.style.transform = `translateY(${(1 - active) * 18}px)`
                 node.style.visibility = active < 0.01 ? "hidden" : "visible"
             })
-            if (!reduced && !paused && !isCanvas) frame = requestAnimationFrame(draw)
+            if (!reduced && !paused && !isCanvas && (!staticLayout || intro < 1)) frame = requestAnimationFrame(draw)
         }
         const onScroll = () => { measure(); if (!frame) frame = requestAnimationFrame(draw) }
-        observer.observe(viewport); intersection.observe(el)
+        observer.observe(surface); intersection.observe(viewport)
         resize(); measure()
         window.addEventListener("scroll", onScroll, { passive: true })
         viewport.addEventListener("pointermove", onPointer)
@@ -300,36 +307,67 @@ export default function SalesifyHero(input: Partial<Props>) {
         }
     }, [mobile, reduced, paused, props.accent, props.density, isCanvas, staticLayout])
 
-    const heading: React.CSSProperties={fontSize:mobile?30:"clamp(30px,3.2vw,46px)",lineHeight:1.08,letterSpacing:"-.04em",fontWeight:700,margin:0,color:"#1B1B1B"}
-    const copy: React.CSSProperties={fontSize:mobile?16:17,lineHeight:1.65,color:"#575D66",margin:"20px 0 0"}
-    const flank=(right:boolean):React.CSSProperties=>({position:"absolute",top:mobile?(right?"57%":"7%"):"27%",left:mobile?24:(right?"72%":"4%"),right:mobile?24:undefined,width:mobile?undefined:"24%",maxWidth:mobile?500:350,textAlign:mobile?"center":right?"left":"right",pointerEvents:"auto"})
-    const stage:React.CSSProperties={position:"absolute",inset:0,pointerEvents:"none"}
-    const button:React.CSSProperties={display:"inline-flex",alignItems:"center",justifyContent:"center",minHeight:48,padding:"12px 20px",borderRadius:12,fontSize:14,lineHeight:1.4,fontWeight:600,textDecoration:"none",outlineOffset:5}
-    const split=props.headline.split(" Into "),leftTitle=split[0],rightTitle=split.length>1?`Into ${split.slice(1).join(" Into ")}`:"Into Growth"
-    return <section ref={root} aria-label="SalesifyMe sales capability intelligence" style={{...props.style,width:"100%",height:staticLayout?(mobile?1080:860):`${props.screens*100}vh`,position:"relative",overflow:"visible",background:props.background,fontFamily:props.font?.fontFamily||'"Public Sans",sans-serif',color:"#1B1B1B"}}>
-        <div ref={panel} style={{position:staticLayout?"relative":"sticky",top:0,width:"100%",height:staticLayout?"100%":"calc(100vh - 80px)",minHeight:mobile?980:600,overflow:"hidden",background:props.background}}>
+    const split = props.headline.split(" Into ")
+    const chapters = [
+        [split[0], split.length > 1 ? "Into " + split.slice(1).join(" Into ") : "Into Growth", props.subheading, props.description],
+        ["Sales Performance Is Visible.", "Make Capability Visible Too.", "17-competency scientific assessment.", "Benchmarked against India’s Top 10% performers."],
+        ["From Assessment", "To Action.", "Every module working in concert.", "SPI · Sales Arena · SCI · Pathfinder · Tracer Bullet"],
+    ]
+    return <section ref={root} className="sf-hero" data-static={staticLayout} data-stacked={mobile}
+        aria-label="SalesifyMe sales capability intelligence" style={{...props.style, width:"100%", position:"relative",
+        height:staticLayout?"auto":`${props.screens*100}vh`, background:props.background, fontFamily:props.font?.fontFamily || '"Public Sans", sans-serif',
+        "--hero-accent":props.accent} as React.CSSProperties}>
+        <style>{`
+            .sf-hero .sf-panel {position:sticky;top:0;isolation:isolate;display:flex;flex-direction:column;justify-content:center;min-height:490px;height:calc(100svh - 96px);box-sizing:border-box;padding:clamp(32px,6svh,72px) clamp(24px,5vw,92px) 12px;color:#101f40}
+            .sf-hero[data-static=true] .sf-panel {position:relative}
+            .sf-hero .sf-grid-wash {position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(250,251,252,.82),transparent 36%,transparent 64%,rgba(250,251,252,.82))}
+            .sf-hero .sf-composition {position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);grid-template-rows:1fr;align-items:center;column-gap:clamp(18px,2.7vw,48px);width:100%;max-width:1440px;margin:auto auto 0}
+            .sf-hero .sf-particles {grid-column:2;grid-row:1;width:100%;height:clamp(230px,47svh,500px);display:block;pointer-events:none}
+            .sf-hero .sf-chapter {grid-area:1/1/-1/-1;display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;align-items:center;pointer-events:none}
+            .sf-hero .sf-left {grid-column:1;grid-row:1;justify-self:end;text-align:right}
+            .sf-hero .sf-right {grid-column:3;grid-row:1;text-align:left}
+            .sf-hero .sf-chapter h1,.sf-hero .sf-chapter h2,.sf-hero .sf-title {display:block;font-size:clamp(30px,3.4vw,60px);line-height:1.025;letter-spacing:-.04em;font-weight:700;margin:0;text-wrap:balance}
+            .sf-hero .sf-title {color:var(--hero-accent)}
+            .sf-hero .sf-detail {font-size:clamp(16px,1.12vw,18px);line-height:1.55;color:#4e5a6d;margin:14px 0 0;max-width:31ch;text-wrap:pretty}
+            .sf-hero .sf-left .sf-detail {margin-left:auto}
+            .sf-hero .sf-actions {position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:clamp(16px,3.4svh,40px) auto auto}
+            .sf-hero .sf-action {display:inline-flex;justify-content:center;align-items:center;padding:12px 20px;min-height:46px;border-radius:12px;font-size:14px;font-weight:650;line-height:1.35;text-decoration:none;outline-offset:4px}
+            .sf-hero .sf-primary {background:var(--hero-accent);color:white}
+            .sf-hero .sf-secondary {background:white;border:1px solid #cdd2d9;color:#142341}
+            .sf-hero .sf-controls {position:relative;display:flex;justify-content:space-between;align-items:center;width:100%;max-width:1440px;margin:16px auto 0;gap:12px;font-size:12px;color:#515c70}
+            .sf-hero .sf-toggle {min-height:44px;background:transparent;border:0;padding:0 4px;color:inherit;font:inherit;cursor:pointer}
+            .sf-hero[data-stacked=true] .sf-panel {height:auto;min-height:calc(100svh - 96px);padding:22px 20px 8px}
+            .sf-hero[data-stacked=true] .sf-composition {grid-template-columns:minmax(0,1fr);grid-template-rows:auto clamp(148px,29svh,310px) auto;row-gap:10px}
+            .sf-hero[data-stacked=true] .sf-particles {grid-area:2/1;width:min(100%,480px);height:100%;justify-self:center}
+            .sf-hero[data-stacked=true] .sf-left,.sf-hero[data-stacked=true] .sf-right {grid-area:1/1;text-align:center;justify-self:center}
+            .sf-hero[data-stacked=true] .sf-right {grid-row:3}
+            .sf-hero[data-stacked=true] .sf-chapter h1,.sf-hero[data-stacked=true] .sf-chapter h2,.sf-hero[data-stacked=true] .sf-title {font-size:clamp(30px,6vw,44px)}
+            .sf-hero[data-stacked=true] .sf-detail {margin:7px auto 0;max-width:35ch;font-size:16px;line-height:1.45}
+            .sf-hero[data-stacked=true] .sf-actions {margin-top:20px}
+            @media(max-width:480px){.sf-hero .sf-actions {width:min(100%,330px)}.sf-hero .sf-action {width:100%}.sf-hero .sf-controls {font-size:11px}}
+        `}</style>
+        <div ref={panel} className="sf-panel">
             <KineticGridBackground paused={paused} staticScene={reduced||isCanvas}/>
-            <div aria-hidden="true" style={{position:"absolute",inset:0,background:"radial-gradient(ellipse at center,rgba(247,247,247,.7) 0%,rgba(247,247,247,.1) 48%,rgba(247,247,247,.75) 100%)",pointerEvents:"none"}}/>
-            <canvas ref={canvas} aria-hidden="true" style={{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none"}}/>
-            <div ref={node=>{stageNodes.current[0]=node}} style={{...stage,opacity:1}}>
-                <h1 style={{...heading,margin:0}}><span style={flank(false)}>{leftTitle}</span><span style={{...flank(true),color:props.accent}}>{rightTitle}</span></h1>
-                <div style={{...flank(false),top:mobile?"15%":"48%"}}><p style={{...copy,margin:0}}>{props.subheading}</p></div>
-                <div style={{...flank(true),top:mobile?"64%":"48%"}}><p style={{...copy,margin:0}}>{props.description}</p></div>
+            <div aria-hidden="true" className="sf-grid-wash"/>
+            <div className="sf-composition">
+                <canvas ref={canvas} className="sf-particles" aria-hidden="true"/>
+                {chapters.slice(0,staticLayout?1:3).map(([left,right,summary,detail],index)=>{
+                    const Title = index===0?"h1":"h2"
+                    return <div key={index} className="sf-chapter" ref={node=>{stageNodes.current[index]=node}}
+                        style={{opacity:index===0?1:0,visibility:index===0?"visible":"hidden"}}>
+                        <div className="sf-left"><Title aria-label={left+" "+right}>{left}</Title><p className="sf-detail">{summary}</p></div>
+                        <div className="sf-right"><span className="sf-title" aria-hidden="true">{right}</span><p className="sf-detail">{detail}</p></div>
+                    </div>
+                })}
             </div>
-            {!reduced&&<div ref={node=>{stageNodes.current[1]=node}} style={{...stage,opacity:0,visibility:"hidden"}}>
-                <div style={flank(false)}><h2 style={heading}>Sales Performance<br/>Is Visible.</h2><p style={copy}>17-competency scientific assessment.</p></div>
-                <div style={flank(true)}><h2 style={{...heading,color:props.accent}}>Make Capability<br/>Visible Too.</h2><p style={copy}>Benchmarked against India’s Top 10% performers.</p></div>
-            </div>}
-            {!reduced&&<div ref={node=>{stageNodes.current[2]=node}} style={{...stage,opacity:0,visibility:"hidden"}}>
-                <div style={flank(false)}><h2 style={heading}>From Assessment</h2><p style={copy}>Every module working in concert.</p></div>
-                <div style={flank(true)}><h2 style={{...heading,color:props.accent}}>To Action.</h2><p style={copy}>SPI · Sales Arena · SCI<br/>Pathfinder · Tracer Bullet</p></div>
-            </div>}
-            <div style={{position:"absolute",left:mobile?24:"50%",right:mobile?24:undefined,transform:mobile?undefined:"translateX(-50%)",bottom:mobile?104:76,display:"flex",justifyContent:"center",gap:12,flexWrap:"wrap",width:mobile?undefined:"max-content",maxWidth:mobile?undefined:"90%",zIndex:2}}>
-                <a href={props.primaryUrl} style={{...button,background:props.accent,color:"#FFFFFF"}}>{props.primaryLabel}</a>
-                <a href={props.secondaryUrl} target="_blank" rel="noopener noreferrer" style={{...button,background:"#FFFFFF",border:"1px solid #D2D2D2",color:"#1B1B1B"}}>{props.secondaryLabel}</a>
+            <div className="sf-actions">
+                <a className="sf-action sf-primary" href={props.primaryUrl}>{props.primaryLabel}</a>
+                <a className="sf-action sf-secondary" href={props.secondaryUrl} target="_blank" rel="noopener noreferrer">{props.secondaryLabel}</a>
             </div>
-            <div style={{position:"absolute",left:24,bottom:24,maxWidth:mobile?"calc(100% - 170px)":undefined,color:"#686868",fontSize:11}}>Scroll to explore your team’s potential</div>
-            <button type="button" aria-pressed={paused} onClick={()=>setPaused(value=>!value)} style={{position:"absolute",right:22,bottom:14,padding:"12px 14px",minHeight:44,color:"#4C4C4C",border:"1px solid #D2D2D2",borderRadius:8,background:"#FFFFFF",fontFamily:"inherit",fontSize:12,cursor:"pointer",outlineOffset:4}}>{paused?"Resume motion":"Pause motion"}</button>
+            <div className="sf-controls">
+                <span>Scroll to explore your team’s potential</span>
+                <button className="sf-toggle" type="button" aria-pressed={paused} onClick={()=>setPaused(value=>!value)}>{paused?"Resume motion":"Pause motion"}</button>
+            </div>
         </div>
     </section>
 }
